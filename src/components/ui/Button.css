@@ -1,0 +1,96 @@
+.btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-height: 46px;
+  padding: 0.72rem 1.55rem;
+  border-radius: var(--radius-xs);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border: 1px solid transparent;
+  transition:
+    transform var(--transition-fast),
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast),
+    box-shadow var(--transition-fast);
+  white-space: nowrap;
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn--primary {
+  background: linear-gradient(135deg, var(--color-gold-bright) 0%, var(--color-gold) 55%, var(--color-gold-deep) 100%);
+  color: var(--color-charcoal);
+  border-color: var(--color-gold-bright);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+}
+
+.btn--primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(198, 165, 106, 0.25);
+}
+
+.btn--secondary {
+  background: rgba(23, 19, 19, 0.45);
+  color: var(--color-parchment);
+  border-color: var(--gold-line-strong);
+}
+
+.btn--secondary:hover {
+  background: var(--gold-tint-strong);
+  border-color: var(--color-gold-bright);
+  color: var(--color-gold-bright);
+  transform: translateY(-2px);
+}
+
+.btn--wine {
+  background: var(--color-oxblood);
+  color: var(--color-parchment);
+  border-color: var(--color-oxblood);
+}
+
+.btn--wine:hover {
+  background: var(--color-wine);
+  border-color: var(--color-gold);
+  transform: translateY(-2px);
+}
+
+.btn--ghost {
+  background: transparent;
+  color: var(--color-gold);
+  border-color: transparent;
+  padding-inline: 0.65rem;
+}
+
+.btn--ghost:hover {
+  color: var(--color-gold-bright);
+}
+
+.btn--sm {
+  min-height: 38px;
+  padding: 0.5rem 1.05rem;
+  font-size: var(--text-xs);
+}
+
+.btn--lg {
+  min-height: 52px;
+  padding: 0.85rem 1.95rem;
+}
+
+.btn--full {
+  width: 100%;
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}

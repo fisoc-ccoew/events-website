@@ -1,0 +1,92 @@
+/* ==========================================================================
+   FiSOC Design System Tokens — Casino Royale meets Luxury Finance
+   --------------------------------------------------------------------------
+   To re-theme the site, edit the core palette and font variables below.
+   All sections and components reference these semantic tokens.
+   ========================================================================== */
+
+:root {
+  /* Core Brand Palette */
+  --color-oxblood: #450609;
+  --color-oxblood-deep: #2b0406;
+  --color-wine: #6f171b;
+  --color-wine-bright: #8a2026;
+  --color-gold: #c6a56a;
+  --color-gold-bright: #dfc48f;
+  --color-gold-deep: #9b7a42;
+  --color-parchment: #f1e5d0;
+  --color-parchment-light: #f8f1e4;
+  --color-parchment-deep: #e2d1b2;
+  --color-charcoal: #171313;
+  --color-charcoal-soft: #221b1b;
+  --color-charcoal-elevated: #2c2122;
+
+  /* Translucent Accents & Borders */
+  --gold-line: rgba(198, 165, 106, 0.32);
+  --gold-line-strong: rgba(198, 165, 106, 0.62);
+  --gold-tint: rgba(198, 165, 106, 0.1);
+  --gold-tint-strong: rgba(198, 165, 106, 0.18);
+  --parchment-muted: rgba(241, 229, 208, 0.78);
+  --parchment-subtle: rgba(241, 229, 208, 0.56);
+  --ink-primary: #171313;
+  --ink-secondary: #3f2b2b;
+  --ink-muted: #6b534c;
+  --ink-line: rgba(69, 6, 9, 0.18);
+  --ink-line-strong: rgba(69, 6, 9, 0.34);
+
+  /* Semantic Status Colors (tuned to the luxury palette) */
+  --status-open-bg: rgba(198, 165, 106, 0.18);
+  --status-open-border: rgba(198, 165, 106, 0.65);
+  --status-open-text: #f1e5d0;
+  --status-soon-bg: rgba(111, 23, 27, 0.55);
+  --status-soon-border: rgba(198, 165, 106, 0.38);
+  --status-soon-text: #dfc48f;
+  --status-closed-bg: rgba(23, 19, 19, 0.75);
+  --status-closed-border: rgba(241, 229, 208, 0.24);
+  --status-closed-text: rgba(241, 229, 208, 0.65);
+
+  /* Typography */
+  --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --font-editorial: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --font-sans: 'DM Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+
+  /* Fluid Type Scale */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  --text-xl: clamp(1.25rem, 1.1rem + 0.6vw, 1.625rem);
+  --text-2xl: clamp(1.75rem, 1.35rem + 1.5vw, 2.5rem);
+  --text-3xl: clamp(2.15rem, 1.6rem + 2.2vw, 3.5rem);
+  --text-hero: clamp(2.85rem, 1.85rem + 4.4vw, 5.4rem);
+
+  /* Spacing & Layout */
+  --container-max: 1220px;
+  --container-narrow: 940px;
+  --container-pad: clamp(1.25rem, 4vw, 2.5rem);
+  --nav-height: 76px;
+  --section-space: clamp(4.5rem, 8vw, 7.5rem);
+  --radius-xs: 2px;
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-pill: 999px;
+
+  /* Elevation & Shadows */
+  --shadow-soft: 0 12px 30px rgba(0, 0, 0, 0.24);
+  --shadow-card: 0 18px 42px rgba(0, 0, 0, 0.38);
+  --shadow-gold: 0 0 0 1px rgba(198, 165, 106, 0.35), 0 18px 44px rgba(0, 0, 0, 0.42);
+  --shadow-parchment: 0 14px 34px rgba(23, 19, 19, 0.14);
+
+  /* Transitions */
+  --ease-luxury: cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-fast: 180ms var(--ease-luxury);
+  --transition-base: 320ms var(--ease-luxury);
+  --transition-slow: 520ms var(--ease-luxury);
+
+  /* Z-index Scale */
+  --z-base: 1;
+  --z-elevated: 10;
+  --z-nav: 100;
+  --z-modal: 200;
+}
