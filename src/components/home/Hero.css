@@ -1,0 +1,398 @@
+.hero {
+  position: relative;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-top: calc(var(--nav-height) + clamp(2.5rem, 6vw, 4.5rem));
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 76% 36%, rgba(111, 23, 27, 0.82) 0%, rgba(69, 6, 9, 0.94) 44%, #171313 94%);
+}
+
+/* Engraved ledger background lines */
+.hero__backdrop-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, rgba(198, 165, 106, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(198, 165, 106, 0.055) 1px, transparent 1px);
+  background-size: 72px 72px;
+  mask-image: radial-gradient(circle at 60% 45%, rgba(0, 0, 0, 0.9) 0%, transparent 78%);
+}
+
+/* Subtle architectural circle halo behind card tableau */
+.hero__halo {
+  position: absolute;
+  top: 14%;
+  right: -4%;
+  width: min(680px, 72vw);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid rgba(198, 165, 106, 0.14);
+  pointer-events: none;
+  box-shadow:
+    inset 0 0 0 42px rgba(198, 165, 106, 0.025),
+    inset 0 0 0 43px rgba(198, 165, 106, 0.09);
+}
+
+.hero__container {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  align-items: center;
+  gap: clamp(2.5rem, 5vw, 4.5rem);
+  padding-bottom: clamp(2.5rem, 5vw, 4rem);
+}
+
+.hero__content {
+  max-width: 640px;
+}
+
+.hero__eyebrow {
+  margin-bottom: 1.25rem;
+}
+
+.hero__headline {
+  font-family: var(--font-display);
+  font-size: var(--text-hero);
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  color: var(--color-parchment);
+}
+
+.hero__headline em {
+  font-style: italic;
+  font-weight: 500;
+  color: var(--color-gold-bright);
+}
+
+.hero__sub {
+  margin-top: 1.5rem;
+  font-size: var(--text-lg);
+  color: var(--parchment-muted);
+  line-height: 1.7;
+  max-width: 52ch;
+}
+
+.hero__actions {
+  margin-top: 2.2rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+
+.hero__ledger {
+  margin-top: 2.75rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid rgba(198, 165, 106, 0.24);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.hero__ledger-value {
+  font-family: var(--font-display);
+  font-size: clamp(1.3rem, 1.1rem + 0.7vw, 1.7rem);
+  font-weight: 700;
+  color: var(--color-gold-bright);
+  line-height: 1.1;
+}
+
+.hero__ledger-label {
+  margin-top: 0.3rem;
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--parchment-subtle);
+}
+
+/* Right-side Bespoke Casino Royale Composition */
+.hero__visual {
+  position: relative;
+  min-height: 460px;
+  display: grid;
+  place-items: center;
+}
+
+.hero__tableau {
+  position: relative;
+  width: min(390px, 100%);
+  height: 440px;
+}
+
+/* Shared ornamental playing card base */
+.hero-card {
+  position: absolute;
+  width: 245px;
+  height: 350px;
+  border-radius: 14px;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: 0 28px 60px rgba(0, 0, 0, 0.55);
+  transition: transform 600ms var(--ease-luxury);
+}
+
+.hero-card--back {
+  top: 24px;
+  left: 6px;
+  transform: rotate(-11deg);
+  background: linear-gradient(155deg, var(--color-parchment-light) 0%, var(--color-parchment) 55%, var(--color-parchment-deep) 100%);
+  border: 2px solid var(--color-gold);
+  color: var(--color-oxblood);
+}
+
+.hero-card--front {
+  top: 46px;
+  right: 4px;
+  transform: rotate(7deg);
+  background: linear-gradient(155deg, var(--color-wine) 0%, var(--color-oxblood) 52%, var(--color-charcoal) 100%);
+  border: 1.5px solid var(--color-gold-bright);
+  color: var(--color-gold-bright);
+}
+
+.hero__tableau:hover .hero-card--back {
+  transform: rotate(-14deg) translate(-6px, -4px);
+}
+
+.hero__tableau:hover .hero-card--front {
+  transform: rotate(10deg) translate(6px, -6px);
+}
+
+.hero-card__inner {
+  flex: 1;
+  border-radius: 8px;
+  border: 1px solid rgba(69, 6, 9, 0.28);
+  padding: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.hero-card--front .hero-card__inner {
+  border-color: rgba(223, 196, 143, 0.42);
+}
+
+.hero-card__corner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: fit-content;
+  line-height: 1;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.35rem;
+  gap: 0.2rem;
+}
+
+.hero-card__corner--bottom {
+  align-self: flex-end;
+  transform: rotate(180deg);
+}
+
+.hero-card__center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 0.55rem;
+}
+
+.hero-card__mono {
+  font-family: var(--font-editorial);
+  font-size: 0.72rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.hero-card__chart {
+  width: 100%;
+  height: 76px;
+}
+
+/* Tactile Scalloped Poker Chip Medallion */
+.hero-chip {
+  position: absolute;
+  bottom: 8px;
+  left: -10px;
+  width: 118px;
+  height: 118px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background:
+    repeating-conic-gradient(
+      from 0deg,
+      var(--color-gold-bright) 0deg 15deg,
+      var(--color-oxblood-deep) 15deg 30deg
+    );
+  box-shadow: 0 18px 34px rgba(0, 0, 0, 0.55);
+  z-index: 3;
+}
+
+.hero-chip__core {
+  width: 86px;
+  height: 86px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, var(--color-wine-bright) 0%, var(--color-oxblood-deep) 100%);
+  border: 2px solid var(--color-gold);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.12rem;
+  color: var(--color-parchment);
+  text-align: center;
+}
+
+.hero-chip__brand {
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--color-gold-bright);
+}
+
+.hero-chip__sub {
+  font-size: 0.52rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--parchment-muted);
+}
+
+/* Decorative Ivory Die Accent */
+.hero-die {
+  position: absolute;
+  top: 6px;
+  right: 12px;
+  width: 56px;
+  height: 56px;
+  border-radius: 10px;
+  transform: rotate(18deg);
+  background: linear-gradient(145deg, var(--color-parchment-light) 0%, var(--color-parchment-deep) 100%);
+  border: 1.5px solid var(--color-gold);
+  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.45);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  padding: 9px;
+  place-items: center;
+  z-index: 3;
+}
+
+.hero-die__pip {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-oxblood);
+}
+
+/* Ornamental Bottom House Strip */
+.hero__strip {
+  position: relative;
+  z-index: 2;
+  border-top: 1px solid rgba(198, 165, 106, 0.28);
+  border-bottom: 1px solid rgba(198, 165, 106, 0.28);
+  background: rgba(23, 19, 19, 0.72);
+  padding-block: 0.95rem;
+}
+
+.hero__strip-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.75rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--color-gold-bright);
+}
+
+.hero__strip-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+@media (max-width: 980px) {
+  .hero__container {
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+
+  .hero__content {
+    margin-inline: auto;
+  }
+
+  .hero__actions {
+    justify-content: center;
+  }
+
+  .hero__ledger {
+    max-width: 480px;
+    margin-inline: auto;
+  }
+
+  .hero__visual {
+    min-height: 390px;
+  }
+
+  .hero__tableau {
+    height: 390px;
+    width: 340px;
+  }
+
+  .hero-card {
+    width: 210px;
+    height: 300px;
+  }
+}
+
+@media (max-width: 520px) {
+  .hero__ledger {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.65rem;
+  }
+
+  .hero__tableau {
+    width: 290px;
+    height: 350px;
+  }
+
+  .hero-card {
+    width: 180px;
+    height: 260px;
+    padding: 0.7rem;
+  }
+
+  .hero-chip {
+    width: 94px;
+    height: 94px;
+    left: -2px;
+  }
+
+  .hero-chip__core {
+    width: 68px;
+    height: 68px;
+  }
+
+  .hero-die {
+    width: 46px;
+    height: 46px;
+  }
+
+  .hero__strip-inner {
+    justify-content: center;
+  }
+}
