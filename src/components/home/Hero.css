@@ -120,49 +120,246 @@
 }
 
 .hero__tableau {
+  --tilt-x: 0;
+  --tilt-y: 0;
   position: relative;
   width: min(390px, 100%);
   height: 440px;
 }
 
-/* Shared ornamental playing card base */
-.hero-card {
+/* Positioned 3D Card Slots (decoupled from float, tilt & flip layers) */
+.hero-card-slot {
   position: absolute;
   width: 245px;
   height: 350px;
+  perspective: 1150px;
+}
+
+.hero-card-slot--back {
+  top: 24px;
+  left: 6px;
+  z-index: 1;
+}
+
+.hero-card-slot--front {
+  top: 46px;
+  right: 4px;
+  z-index: 3;
+}
+
+/* Dynamic soft contact shadows breathing beneath each card */
+.hero-card-shadow {
+  position: absolute;
+  inset: 8px 4px -10px 4px;
+  border-radius: 16px;
+  pointer-events: none;
+  filter: blur(22px);
+  will-change: transform, opacity;
+}
+
+.hero-card-shadow--back {
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.54) 0%, rgba(0, 0, 0, 0) 74%);
+  transform: rotate(-11deg) translate3d(-4px, 16px, 0) scale(0.95);
+  animation: hero-ledger-shadow 9.4s ease-in-out -3.7s infinite;
+}
+
+.hero-card-shadow--front {
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.68) 0%, rgba(69, 6, 9, 0.24) 44%, rgba(0, 0, 0, 0) 76%);
+  transform: rotate(7deg) translate3d(6px, 22px, 0) scale(0.98);
+  animation:
+    hero-ace-shadow-float 7.4s ease-in-out infinite,
+    hero-ace-shadow-flip 10.5s ease-in-out infinite;
+}
+
+/* Layer 1: Independent Floating Motion */
+.hero-card-float {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  will-change: transform;
+}
+
+.hero-card-float--back {
+  animation: hero-ledger-float 9.4s ease-in-out -3.7s infinite;
+}
+
+.hero-card-float--front {
+  animation: hero-ace-float 7.4s ease-in-out infinite;
+}
+
+/* Layer 2: Mouse-Responsive Tilt & Depth Parallax */
+.hero-card-tilt {
+  width: 100%;
+  height: 100%;
+  perspective: 1150px;
+  transition: transform 320ms var(--ease-luxury);
+  will-change: transform;
+}
+
+.hero-card-tilt--back {
+  transform:
+    translate3d(calc(var(--tilt-x) * -6px), calc(var(--tilt-y) * -5px), 0)
+    rotateX(calc(var(--tilt-y) * -4.5deg))
+    rotateY(calc(var(--tilt-x) * 5.5deg));
+}
+
+.hero-card-tilt--front {
+  transform:
+    translate3d(calc(var(--tilt-x) * 11px), calc(var(--tilt-y) * 9px), 0)
+    rotateX(calc(var(--tilt-y) * -8.5deg))
+    rotateY(calc(var(--tilt-x) * 10.5deg));
+}
+
+/* Layer 3: Front Ace 3D Vertical Flip Container (no opacity/filter/overflow here!) */
+.hero-card-flipper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  will-change: transform;
+  animation: hero-ace-flip 10.5s ease-in-out infinite;
+}
+
+/* Shared ornamental playing card base */
+.hero-card {
+  position: relative;
+  width: 100%;
+  height: 100%;
   border-radius: 14px;
   padding: 1rem;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  box-shadow: 0 28px 60px rgba(0, 0, 0, 0.55);
-  transition: transform 600ms var(--ease-luxury);
+  overflow: hidden;
+  box-shadow: 0 28px 60px rgba(0, 0, 0, 0.52);
+  transition: box-shadow 520ms var(--ease-luxury), transform 600ms var(--ease-luxury);
 }
 
 .hero-card--back {
-  top: 24px;
-  left: 6px;
-  transform: rotate(-11deg);
   background: linear-gradient(155deg, var(--color-parchment-light) 0%, var(--color-parchment) 55%, var(--color-parchment-deep) 100%);
   border: 2px solid var(--color-gold);
   color: var(--color-oxblood);
+  box-shadow:
+    0 24px 52px rgba(0, 0, 0, 0.46),
+    inset 0 1px 0 rgba(255, 252, 244, 0.72),
+    0 0 0 1px rgba(198, 165, 106, 0.28);
 }
 
 .hero-card--front {
-  top: 46px;
-  right: 4px;
-  transform: rotate(7deg);
   background: linear-gradient(155deg, var(--color-wine) 0%, var(--color-oxblood) 52%, var(--color-charcoal) 100%);
   border: 1.5px solid var(--color-gold-bright);
   color: var(--color-gold-bright);
+  box-shadow:
+    0 30px 64px rgba(0, 0, 0, 0.6),
+    0 0 26px rgba(198, 165, 106, 0.16),
+    inset 0 1px 0 rgba(248, 232, 188, 0.22);
+}
+
+/* Two-sided physical Ace planes (front + bespoke vintage back + thin gilded edge) */
+.hero-card__plane {
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.hero-card__plane--front {
+  transform: translateZ(1.35px);
+}
+
+.hero-card__plane--back {
+  transform: rotateX(180deg) translateZ(1.35px);
+  box-shadow:
+    0 30px 64px rgba(0, 0, 0, 0.62),
+    0 0 28px rgba(223, 196, 143, 0.2);
+}
+
+.hero-card__back-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Rounded cardstock thickness slices visible mid-flip at 90° */
+.hero-card__edge {
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  pointer-events: none;
+}
+
+.hero-card__edge--mid {
+  background: linear-gradient(135deg, #f0d9a3 0%, #9b7a42 46%, #dfc48f 100%);
+  transform: translateZ(0px);
+}
+
+.hero-card__edge--rim {
+  background: linear-gradient(135deg, #f8e8be 0%, #c6a56a 50%, #7d5b28 100%);
+  transform: translateZ(-0.65px);
+}
+
+/* Subtle interactive & ambient sheen lighting overlay on cards */
+.hero-card__lighting {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+}
+
+.hero-card__lighting--ledger {
+  background: radial-gradient(
+    circle at calc(30% + var(--tilt-x) * 28%) calc(22% + var(--tilt-y) * 26%),
+    rgba(255, 250, 236, 0.34) 0%,
+    rgba(223, 196, 143, 0.1) 36%,
+    transparent 68%
+  );
+  transition: background 240ms var(--ease-luxury);
+}
+
+.hero-card__lighting--ace {
+  background:
+    radial-gradient(
+      circle at calc(42% + var(--tilt-x) * 32%) calc(24% + var(--tilt-y) * 28%),
+      rgba(248, 232, 188, 0.22) 0%,
+      rgba(198, 165, 106, 0.06) 38%,
+      transparent 66%
+    ),
+    linear-gradient(
+      118deg,
+      transparent 28%,
+      rgba(255, 240, 196, 0.16) 46%,
+      transparent 62%
+    );
+  background-size: 100% 100%, 240% 240%;
+  background-position: 0 0, 120% 0;
+  animation: hero-card-sheen 8.2s ease-in-out infinite;
+}
+
+.hero-card__lighting--back {
+  background:
+    linear-gradient(
+      122deg,
+      transparent 30%,
+      rgba(248, 232, 188, 0.28) 50%,
+      transparent 70%
+    );
+  background-size: 260% 260%;
+  animation: hero-back-sheen 10.5s ease-in-out infinite;
+  mix-blend-mode: screen;
 }
 
 .hero__tableau:hover .hero-card--back {
-  transform: rotate(-14deg) translate(-6px, -4px);
+  box-shadow:
+    0 30px 62px rgba(0, 0, 0, 0.54),
+    0 0 22px rgba(223, 196, 143, 0.16);
 }
 
 .hero__tableau:hover .hero-card--front {
-  transform: rotate(10deg) translate(6px, -6px);
+  box-shadow:
+    0 36px 72px rgba(0, 0, 0, 0.66),
+    0 0 34px rgba(223, 196, 143, 0.24);
 }
 
 .hero-card__inner {
@@ -222,6 +419,7 @@
   position: absolute;
   top: 50%;
   left: 50%;
+  z-index: 0;
   transform: translate(-50%, -50%);
   opacity: 0.72;
   transition: transform 900ms var(--ease-luxury), opacity var(--transition-slow);
@@ -236,7 +434,7 @@
   position: absolute;
   bottom: 24px;
   right: -8px;
-  z-index: 4;
+  z-index: 5;
   transition: transform 520ms var(--ease-luxury);
 }
 
@@ -248,7 +446,7 @@
   position: absolute;
   bottom: 8px;
   left: -14px;
-  z-index: 4;
+  z-index: 5;
   transition: transform 620ms var(--ease-luxury);
 }
 
@@ -260,12 +458,147 @@
   position: absolute;
   top: 4px;
   right: 8px;
-  z-index: 4;
+  z-index: 5;
   transition: transform 540ms var(--ease-luxury);
 }
 
 .hero__tableau:hover .hero-die-wrap {
   transform: translate(5px, -5px) rotate(-14deg);
+}
+
+/* Independent Hero Card Keyframes */
+@keyframes hero-ace-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(7deg);
+  }
+  33% {
+    transform: translate3d(4px, -11px, 0) rotate(8.6deg);
+  }
+  67% {
+    transform: translate3d(-3px, 5px, 0) rotate(5.6deg);
+  }
+}
+
+@keyframes hero-ledger-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-11deg) rotateY(-2deg) rotateX(1deg);
+  }
+  50% {
+    transform: translate3d(-5px, -9px, 0) rotate(-12.8deg) rotateY(4deg) rotateX(-2deg);
+  }
+}
+
+/* Occasional silky vertical 3D flip revealing bespoke burgundy-and-gold back */
+@keyframes hero-ace-flip {
+  0% {
+    transform: rotateX(0deg) rotateY(0deg);
+  }
+  18% {
+    transform: rotateX(3deg) rotateY(-4deg);
+  }
+  34% {
+    transform: rotateX(-5deg) rotateY(3deg);
+  }
+  38% {
+    transform: rotateX(-12deg) rotateY(2deg);
+  }
+  47% {
+    transform: rotateX(182deg) rotateY(-3deg);
+  }
+  53% {
+    transform: rotateX(176deg) rotateY(2deg);
+  }
+  61% {
+    transform: rotateX(183deg) rotateY(-2deg);
+  }
+  65% {
+    transform: rotateX(192deg) rotateY(0deg);
+  }
+  74% {
+    transform: rotateX(358deg) rotateY(2deg);
+  }
+  84% {
+    transform: rotateX(362deg) rotateY(-2deg);
+  }
+  100% {
+    transform: rotateX(360deg) rotateY(0deg);
+  }
+}
+
+@keyframes hero-ace-shadow-float {
+  0%,
+  100% {
+    transform: rotate(7deg) translate3d(6px, 22px, 0) scale(0.98);
+  }
+  33% {
+    transform: rotate(8.6deg) translate3d(10px, 29px, 0) scale(0.93);
+  }
+  67% {
+    transform: rotate(5.6deg) translate3d(3px, 18px, 0) scale(1);
+  }
+}
+
+@keyframes hero-ace-shadow-flip {
+  0%,
+  34%,
+  75%,
+  100% {
+    opacity: 0.78;
+  }
+  42%,
+  69% {
+    opacity: 0.34;
+  }
+  50%,
+  60% {
+    opacity: 0.74;
+  }
+}
+
+@keyframes hero-ledger-shadow {
+  0%,
+  100% {
+    opacity: 0.68;
+    transform: rotate(-11deg) translate3d(-4px, 16px, 0) scale(0.95);
+  }
+  50% {
+    opacity: 0.54;
+    transform: rotate(-12.8deg) translate3d(-9px, 24px, 0) scale(0.9);
+  }
+}
+
+@keyframes hero-card-sheen {
+  0%,
+  22% {
+    background-position: 0 0, -140% 0;
+  }
+  48% {
+    background-position: 0 0, 140% 0;
+  }
+  100% {
+    background-position: 0 0, 140% 0;
+  }
+}
+
+@keyframes hero-back-sheen {
+  0%,
+  44% {
+    background-position: -140% 0;
+    opacity: 0;
+  }
+  50% {
+    opacity: 0.9;
+  }
+  62% {
+    background-position: 140% 0;
+    opacity: 0;
+  }
+  100% {
+    background-position: 140% 0;
+    opacity: 0;
+  }
 }
 
 /* Ornamental Bottom House Strip */
@@ -325,7 +658,7 @@
     width: 340px;
   }
 
-  .hero-card {
+  .hero-card-slot {
     width: 210px;
     height: 300px;
   }
@@ -342,9 +675,12 @@
     height: 350px;
   }
 
-  .hero-card {
+  .hero-card-slot {
     width: 180px;
     height: 260px;
+  }
+
+  .hero-card {
     padding: 0.7rem;
   }
 
@@ -378,8 +714,35 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero__tableau:hover .hero-card--back,
-  .hero__tableau:hover .hero-card--front,
+  .hero-card-float--back,
+  .hero-card-float--front,
+  .hero-card-flipper,
+  .hero-card-shadow--back,
+  .hero-card-shadow--front,
+  .hero-card__lighting--ace,
+  .hero-card__lighting--back {
+    animation: none !important;
+    will-change: auto;
+  }
+
+  .hero-card-float--back {
+    transform: rotate(-11deg);
+  }
+
+  .hero-card-float--front {
+    transform: rotate(7deg);
+  }
+
+  .hero-card-tilt--back,
+  .hero-card-tilt--front {
+    transform: none;
+    transition: none;
+  }
+
+  .hero-card-flipper {
+    transform: none;
+  }
+
   .hero__tableau:hover .hero__guilloche,
   .hero__tableau:hover .hero-seal,
   .hero__tableau:hover .hero-chip-wrap,

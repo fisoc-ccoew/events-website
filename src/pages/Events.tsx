@@ -24,9 +24,11 @@ export function Events() {
   }, [activeCategory, query]);
 
   return (
-    <>
+    <div className="events-page">
       <header className="events-page__header">
         <div className="grain-overlay" aria-hidden="true" />
+        <span className="events-page__harlequin events-page__harlequin--tr" aria-hidden="true" />
+        <span className="events-page__harlequin events-page__harlequin--bl" aria-hidden="true" />
         <GuillocheRing size={360} tone="gold" className="events-page__ring" />
         <div className="container surface-content">
           <SectionHeading
@@ -70,6 +72,6 @@ export function Events() {
           />
         </div>
       </section>
-    </>
+    </div>
   );
 }

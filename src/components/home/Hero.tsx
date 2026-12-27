@@ -1,3 +1,5 @@
+import { useCallback, useEffect, useRef } from 'react';
+import type { PointerEvent as ReactPointerEvent } from 'react';
 import { motion } from 'motion/react';
 import { ArrowDownRight } from 'lucide-react';
 import { CLUB_INFO } from '../../data/events';
@@ -7,6 +9,7 @@ import { GuillocheRing, PokerChipEmblem, VintageDie } from '../ui/CasinoMotifs';
 import { SuitGlyph } from '../ui/SuitGlyph';
 import { WaxSeal } from '../ui/WaxSeal';
 import { HeroAmbientCards } from './HeroAmbientCards';
+import { HeroAceCardBack } from './PlayingCardArtwork';
 import './Hero.css';
 
 const PILLARS = [
@@ -18,6 +21,61 @@ const PILLARS = [
 ];
 
 export function Hero() {
+  const tableauRef = useRef<HTMLDivElement>(null);
+  const rafRef = useRef<number | null>(null);
+  const targetTiltRef = useRef({ x: 0, y: 0 });
+  const reduceMotionRef = useRef(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    reduceMotionRef.current = mq.matches;
+    const handleChange = (e: MediaQueryListEvent) => {
+      reduceMotionRef.current = e.matches;
+      if (e.matches && tableauRef.current) {
+        tableauRef.current.style.setProperty('--tilt-x', '0');
+        tableauRef.current.style.setProperty('--tilt-y', '0');
+      }
+    };
+    mq.addEventListener('change', handleChange);
+    return () => {
+      mq.removeEventListener('change', handleChange);
+      if (rafRef.current !== null) window.cancelAnimationFrame(rafRef.current);
+    };
+  }, []);
+
+  const commitTilt = useCallback(() => {
+    rafRef.current = null;
+    const el = tableauRef.current;
+    if (!el) return;
+    el.style.setProperty('--tilt-x', targetTiltRef.current.x.toFixed(3));
+    el.style.setProperty('--tilt-y', targetTiltRef.current.y.toFixed(3));
+  }, []);
+
+  const handleTableauPointerMove = useCallback(
+    (e: ReactPointerEvent<HTMLDivElement>) => {
+      if (reduceMotionRef.current || e.pointerType !== 'mouse') return;
+      const el = tableauRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const nx = Math.max(-1, Math.min(1, ((e.clientX - rect.left) / rect.width) * 2 - 1));
+      const ny = Math.max(-1, Math.min(1, ((e.clientY - rect.top) / rect.height) * 2 - 1));
+      targetTiltRef.current.x = nx;
+      targetTiltRef.current.y = ny;
+      if (rafRef.current === null) {
+        rafRef.current = window.requestAnimationFrame(commitTilt);
+      }
+    },
+    [commitTilt],
+  );
+
+  const handleTableauPointerLeave = useCallback(() => {
+    targetTiltRef.current.x = 0;
+    targetTiltRef.current.y = 0;
+    if (rafRef.current === null) {
+      rafRef.current = window.requestAnimationFrame(commitTilt);
+    }
+  }, [commitTilt]);
+
   const scrollToSection = (sectionId: string) => {
     document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
   };
@@ -92,57 +150,87 @@ export function Hero() {
           initial={{ opacity: 0, scale: 0.94, y: 18 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           transition={{ duration: 0.85, ease: LUXURY_EASE, delay: 0.16 }}
+          onPointerMove={handleTableauPointerMove}
+          onPointerLeave={handleTableauPointerLeave}
           aria-hidden="true"
         >
-          <div className="hero__tableau">
+          <div className="hero__tableau" ref={tableauRef}>
             <GuillocheRing size={390} tone="gold" className="hero__guilloche" />
 
-            {/* Back Parchment Card */}
-            <div className="hero-card hero-card--back">
-              <div className="hero-card__inner">
-                <div className="hero-card__corner">
-                  <span>K</span>
-                  <SuitGlyph suit="diamond" size={14} />
-                </div>
-                <div className="hero-card__center">
-                  <span className="hero-card__mono">House Ledger</span>
-                  <svg viewBox="0 0 140 60" className="hero-card__chart" fill="none">
-                    <path
-                      d="M6 48 L30 40 L52 44 L76 24 L100 30 L134 10"
-                      stroke="var(--color-oxblood)"
-                      strokeWidth="2.2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                    <path
-                      d="M6 48 L30 40 L52 44 L76 24 L100 30 L134 10 L134 54 L6 54 Z"
-                      fill="rgba(111,23,27,0.14)"
-                    />
-                    <circle cx="134" cy="10" r="3.5" fill="var(--color-wine)" />
-                  </svg>
-                  <SuitGlyph suit="diamond" size={26} />
-                </div>
-                <div className="hero-card__corner hero-card__corner--bottom">
-                  <span>K</span>
-                  <SuitGlyph suit="diamond" size={14} />
+            {/* Rear Ivory House Ledger Card — independent gentle float, parallax & lighting */}
+            <div className="hero-card-slot hero-card-slot--back">
+              <div className="hero-card-shadow hero-card-shadow--back" />
+              <div className="hero-card-float hero-card-float--back">
+                <div className="hero-card-tilt hero-card-tilt--back">
+                  <div className="hero-card hero-card--back">
+                    <div className="hero-card__inner">
+                      <div className="hero-card__corner">
+                        <span>K</span>
+                        <SuitGlyph suit="diamond" size={14} />
+                      </div>
+                      <div className="hero-card__center">
+                        <span className="hero-card__mono">House Ledger</span>
+                        <svg viewBox="0 0 140 60" className="hero-card__chart" fill="none">
+                          <path
+                            d="M6 48 L30 40 L52 44 L76 24 L100 30 L134 10"
+                            stroke="var(--color-oxblood)"
+                            strokeWidth="2.2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                          <path
+                            d="M6 48 L30 40 L52 44 L76 24 L100 30 L134 10 L134 54 L6 54 Z"
+                            fill="rgba(111,23,27,0.14)"
+                          />
+                          <circle cx="134" cy="10" r="3.5" fill="var(--color-wine)" />
+                        </svg>
+                        <SuitGlyph suit="diamond" size={26} />
+                      </div>
+                      <div className="hero-card__corner hero-card__corner--bottom">
+                        <span>K</span>
+                        <SuitGlyph suit="diamond" size={14} />
+                      </div>
+                    </div>
+                    <span className="hero-card__lighting hero-card__lighting--ledger" />
+                  </div>
                 </div>
               </div>
             </div>
 
-            {/* Front Oxblood Card */}
-            <div className="hero-card hero-card--front">
-              <div className="hero-card__inner">
-                <div className="hero-card__corner">
-                  <span>A</span>
-                  <SuitGlyph suit="spade" size={14} />
-                </div>
-                <div className="hero-card__center">
-                  <SuitGlyph suit="spade" size={58} />
-                  <span className="hero-card__mono">FiSOC Royale</span>
-                </div>
-                <div className="hero-card__corner hero-card__corner--bottom">
-                  <span>A</span>
-                  <SuitGlyph suit="spade" size={14} />
+            {/* Front Burgundy Ace of Spades Card — float, mouse tilt, occasional 3D vertical flip */}
+            <div className="hero-card-slot hero-card-slot--front">
+              <div className="hero-card-shadow hero-card-shadow--front" />
+              <div className="hero-card-float hero-card-float--front">
+                <div className="hero-card-tilt hero-card-tilt--front">
+                  <div className="hero-card-flipper">
+                    <div className="hero-card__edge hero-card__edge--mid" />
+                    <div className="hero-card__edge hero-card__edge--rim" />
+
+                    {/* Original Front Face */}
+                    <div className="hero-card hero-card--front hero-card__plane hero-card__plane--front">
+                      <div className="hero-card__inner">
+                        <div className="hero-card__corner">
+                          <span>A</span>
+                          <SuitGlyph suit="spade" size={14} />
+                        </div>
+                        <div className="hero-card__center">
+                          <SuitGlyph suit="spade" size={58} />
+                          <span className="hero-card__mono">FiSOC Royale</span>
+                        </div>
+                        <div className="hero-card__corner hero-card__corner--bottom">
+                          <span>A</span>
+                          <SuitGlyph suit="spade" size={14} />
+                        </div>
+                      </div>
+                      <span className="hero-card__lighting hero-card__lighting--ace" />
+                    </div>
+
+                    {/* Bespoke Vintage Burgundy-and-Gold Reverse */}
+                    <div className="hero-card__plane hero-card__plane--back">
+                      <HeroAceCardBack />
+                      <span className="hero-card__lighting hero-card__lighting--back" />
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
