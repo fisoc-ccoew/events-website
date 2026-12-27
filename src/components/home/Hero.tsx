@@ -3,7 +3,10 @@ import { ArrowDownRight } from 'lucide-react';
 import { CLUB_INFO } from '../../data/events';
 import { heroStagger, LUXURY_EASE } from '../../lib/motion';
 import { Button } from '../ui/Button';
+import { GuillocheRing, PokerChipEmblem, VintageDie } from '../ui/CasinoMotifs';
 import { SuitGlyph } from '../ui/SuitGlyph';
+import { WaxSeal } from '../ui/WaxSeal';
+import { HeroAmbientCards } from './HeroAmbientCards';
 import './Hero.css';
 
 const PILLARS = [
@@ -24,6 +27,7 @@ export function Hero() {
       <div className="grain-overlay" aria-hidden="true" />
       <div className="hero__backdrop-grid" aria-hidden="true" />
       <div className="hero__halo" aria-hidden="true" />
+      <HeroAmbientCards />
 
       <div className="container hero__container">
         <motion.div
@@ -67,7 +71,7 @@ export function Hero() {
             </Button>
           </motion.div>
 
-          <motion.div variants={heroStagger.item} className="hero__ledger">
+          <motion.div variants={heroStagger.item} className="hero__ledger tabular-nums">
             <div>
               <p className="hero__ledger-value">06</p>
               <p className="hero__ledger-label">Flagship Tables</p>
@@ -91,6 +95,8 @@ export function Hero() {
           aria-hidden="true"
         >
           <div className="hero__tableau">
+            <GuillocheRing size={390} tone="gold" className="hero__guilloche" />
+
             {/* Back Parchment Card */}
             <div className="hero-card hero-card--back">
               <div className="hero-card__inner">
@@ -103,7 +109,7 @@ export function Hero() {
                   <svg viewBox="0 0 140 60" className="hero-card__chart" fill="none">
                     <path
                       d="M6 48 L30 40 L52 44 L76 24 L100 30 L134 10"
-                      stroke="#450609"
+                      stroke="var(--color-oxblood)"
                       strokeWidth="2.2"
                       strokeLinecap="round"
                       strokeLinejoin="round"
@@ -112,7 +118,7 @@ export function Hero() {
                       d="M6 48 L30 40 L52 44 L76 24 L100 30 L134 10 L134 54 L6 54 Z"
                       fill="rgba(111,23,27,0.14)"
                     />
-                    <circle cx="134" cy="10" r="3.5" fill="#6F171B" />
+                    <circle cx="134" cy="10" r="3.5" fill="var(--color-wine)" />
                   </svg>
                   <SuitGlyph suit="diamond" size={26} />
                 </div>
@@ -141,26 +147,26 @@ export function Hero() {
               </div>
             </div>
 
-            {/* Poker Chip Medallion */}
-            <div className="hero-chip">
-              <div className="hero-chip__core">
-                <SuitGlyph suit="spade" size={13} />
-                <span className="hero-chip__brand">FiSOC</span>
-                <span className="hero-chip__sub">Club</span>
-              </div>
+            {/* Embossed Wax Seal Stamp */}
+            <div className="hero-seal">
+              <WaxSeal variant="gold" size="sm" monogram="FS" tilt={9} />
             </div>
 
-            {/* Ivory Die */}
-            <div className="hero-die">
-              <span className="hero-die__pip" />
-              <span />
-              <span className="hero-die__pip" />
-              <span />
-              <span className="hero-die__pip" />
-              <span />
-              <span className="hero-die__pip" />
-              <span />
-              <span className="hero-die__pip" />
+            {/* Scalloped Poker Chip Medallion */}
+            <div className="hero-chip-wrap">
+              <PokerChipEmblem
+                size={118}
+                variant="oxblood"
+                label="FiSOC"
+                sublabel="Club"
+                suit="spade"
+                className="hero-chip-emblem"
+              />
+            </div>
+
+            {/* Beveled Ivory Die */}
+            <div className="hero-die-wrap">
+              <VintageDie value={5} size={58} variant="ivory" rotate={18} className="hero-die-prop" />
             </div>
           </div>
         </motion.div>

@@ -1,8 +1,11 @@
+import { motion } from 'motion/react';
 import { BookOpen, Compass, Landmark, TrendingUp } from 'lucide-react';
 import { CLUB_INFO } from '../../data/events';
 import { useScrollReveal } from '../../hooks/useScrollReveal';
+import { LUXURY_EASE, revealItem, staggerContainer, VIEWPORT_ONCE } from '../../lib/motion';
+import { CardFrame } from '../ui/CardFrame';
 import { SectionHeading } from '../ui/SectionHeading';
-import { SuitGlyph } from '../ui/SuitGlyph';
+import { WaxSeal } from '../ui/WaxSeal';
 import './About.css';
 
 const WHAT_WE_DO = [
@@ -73,14 +76,18 @@ export function About() {
             </div>
           </div>
 
-          <div className="about__cards">
-            <article className="about-bond">
-              <div className="about-bond__inner">
+          <motion.div
+            className="about__cards"
+            variants={staggerContainer}
+            initial="hidden"
+            whileInView="visible"
+            viewport={VIEWPORT_ONCE}
+          >
+            <motion.div variants={revealItem}>
+              <CardFrame variant="parchment" padding="md" interactive as="article" className="about-bond-frame">
                 <div className="about-bond__top">
                   <span className="about-bond__label">Our Mission</span>
-                  <span className="about-bond__suit">
-                    <SuitGlyph suit="spade" size={16} />
-                  </span>
+                  <WaxSeal variant="oxblood" size="sm" suit="spade" tilt={-6} />
                 </div>
                 <h3 className="about-bond__title">Demystify Finance Through Practice</h3>
                 <p className="about-bond__text">
@@ -88,16 +95,14 @@ export function About() {
                   awareness, and disciplined risk-taking through engaging competitions, simulations,
                   and collaborative learning.
                 </p>
-              </div>
-            </article>
+              </CardFrame>
+            </motion.div>
 
-            <article className="about-bond">
-              <div className="about-bond__inner">
+            <motion.div variants={revealItem}>
+              <CardFrame variant="parchment" padding="md" interactive as="article" className="about-bond-frame">
                 <div className="about-bond__top">
                   <span className="about-bond__label">Our Vision</span>
-                  <span className="about-bond__suit">
-                    <SuitGlyph suit="diamond" size={16} />
-                  </span>
+                  <WaxSeal variant="gold" size="sm" suit="diamond" tilt={5} />
                 </div>
                 <h3 className="about-bond__title">Shape Confident Women Leaders in Finance</h3>
                 <p className="about-bond__text">
@@ -105,27 +110,38 @@ export function About() {
                   prepares students to lead in markets, consulting, economics, and entrepreneurship
                   with clarity and integrity.
                 </p>
-              </div>
-            </article>
-          </div>
+              </CardFrame>
+            </motion.div>
+          </motion.div>
         </div>
 
         <div className="about__pillars">
           <h3 className="about__pillars-heading">What The Club Does</h3>
-          <div className="about__pillars-grid">
+          <motion.div
+            className="about__pillars-grid"
+            variants={staggerContainer}
+            initial="hidden"
+            whileInView="visible"
+            viewport={VIEWPORT_ONCE}
+          >
             {WHAT_WE_DO.map(({ title, desc, Icon }) => (
-              <article key={title} className="about-pillar">
+              <motion.article
+                key={title}
+                className="about-pillar"
+                variants={revealItem}
+                transition={{ duration: 0.48, ease: LUXURY_EASE }}
+              >
                 <div className="about-pillar__icon" aria-hidden="true">
                   <Icon size={19} />
                 </div>
                 <h4 className="about-pillar__title">{title}</h4>
                 <p className="about-pillar__desc">{desc}</p>
-              </article>
+              </motion.article>
             ))}
-          </div>
+          </motion.div>
         </div>
 
-        <div className="about__highlights" aria-label="Club highlights">
+        <div className="about__highlights tabular-nums" aria-label="Club highlights">
           {HIGHLIGHTS.map((item) => (
             <div key={item.label} className="about-highlight">
               <p className="about-highlight__value">{item.value}</p>

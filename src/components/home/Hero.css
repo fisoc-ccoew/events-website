@@ -6,8 +6,7 @@
   justify-content: space-between;
   padding-top: calc(var(--nav-height) + clamp(2.5rem, 6vw, 4.5rem));
   overflow: hidden;
-  background:
-    radial-gradient(circle at 76% 36%, rgba(111, 23, 27, 0.82) 0%, rgba(69, 6, 9, 0.94) 44%, #171313 94%);
+  background: var(--surface-velvet);
 }
 
 /* Engraved ledger background lines */
@@ -60,7 +59,7 @@
   font-family: var(--font-display);
   font-size: var(--text-hero);
   font-weight: 700;
-  line-height: 1.04;
+  line-height: 1.09;
   letter-spacing: -0.02em;
   color: var(--color-parchment);
 }
@@ -219,81 +218,54 @@
   height: 76px;
 }
 
-/* Tactile Scalloped Poker Chip Medallion */
-.hero-chip {
+.hero__guilloche {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  opacity: 0.72;
+  transition: transform 900ms var(--ease-luxury), opacity var(--transition-slow);
+}
+
+.hero__tableau:hover .hero__guilloche {
+  transform: translate(-50%, -50%) rotate(12deg) scale(1.03);
+  opacity: 0.95;
+}
+
+.hero-seal {
+  position: absolute;
+  bottom: 24px;
+  right: -8px;
+  z-index: 4;
+  transition: transform 520ms var(--ease-luxury);
+}
+
+.hero__tableau:hover .hero-seal {
+  transform: rotate(-6deg) translate(4px, -4px);
+}
+
+.hero-chip-wrap {
   position: absolute;
   bottom: 8px;
-  left: -10px;
-  width: 118px;
-  height: 118px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background:
-    repeating-conic-gradient(
-      from 0deg,
-      var(--color-gold-bright) 0deg 15deg,
-      var(--color-oxblood-deep) 15deg 30deg
-    );
-  box-shadow: 0 18px 34px rgba(0, 0, 0, 0.55);
-  z-index: 3;
+  left: -14px;
+  z-index: 4;
+  transition: transform 620ms var(--ease-luxury);
 }
 
-.hero-chip__core {
-  width: 86px;
-  height: 86px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 30% 30%, var(--color-wine-bright) 0%, var(--color-oxblood-deep) 100%);
-  border: 2px solid var(--color-gold);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.12rem;
-  color: var(--color-parchment);
-  text-align: center;
+.hero__tableau:hover .hero-chip-wrap {
+  transform: translate(-6px, -6px) rotate(12deg);
 }
 
-.hero-chip__brand {
-  font-family: var(--font-display);
-  font-size: 0.92rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  color: var(--color-gold-bright);
-}
-
-.hero-chip__sub {
-  font-size: 0.52rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--parchment-muted);
-}
-
-/* Decorative Ivory Die Accent */
-.hero-die {
+.hero-die-wrap {
   position: absolute;
-  top: 6px;
-  right: 12px;
-  width: 56px;
-  height: 56px;
-  border-radius: 10px;
-  transform: rotate(18deg);
-  background: linear-gradient(145deg, var(--color-parchment-light) 0%, var(--color-parchment-deep) 100%);
-  border: 1.5px solid var(--color-gold);
-  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.45);
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  grid-template-rows: repeat(3, 1fr);
-  padding: 9px;
-  place-items: center;
-  z-index: 3;
+  top: 4px;
+  right: 8px;
+  z-index: 4;
+  transition: transform 540ms var(--ease-luxury);
 }
 
-.hero-die__pip {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--color-oxblood);
+.hero__tableau:hover .hero-die-wrap {
+  transform: translate(5px, -5px) rotate(-14deg);
 }
 
 /* Ornamental Bottom House Strip */
@@ -376,23 +348,42 @@
     padding: 0.7rem;
   }
 
-  .hero-chip {
-    width: 94px;
-    height: 94px;
+  .hero-chip-emblem {
+    width: 92px !important;
+    height: 92px !important;
+  }
+
+  .hero-chip-wrap {
     left: -2px;
   }
 
-  .hero-chip__core {
-    width: 68px;
-    height: 68px;
+  .hero-die-prop {
+    width: 46px !important;
+    height: 46px !important;
   }
 
-  .hero-die {
-    width: 46px;
-    height: 46px;
+  .hero-seal {
+    right: -2px;
+    bottom: 18px;
+  }
+
+  .hero__guilloche {
+    width: 280px;
+    height: 280px;
   }
 
   .hero__strip-inner {
     justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__tableau:hover .hero-card--back,
+  .hero__tableau:hover .hero-card--front,
+  .hero__tableau:hover .hero__guilloche,
+  .hero__tableau:hover .hero-seal,
+  .hero__tableau:hover .hero-chip-wrap,
+  .hero__tableau:hover .hero-die-wrap {
+    transform: none;
   }
 }

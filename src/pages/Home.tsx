@@ -26,9 +26,8 @@ export function Home() {
       <section id="events" className="surface-dark section-pad" aria-labelledby="events-heading">
         <div className="grain-overlay" aria-hidden="true" />
         <div
-          className={`container reveal ${eventsVisible ? 'is-visible' : ''}`}
+          className={`container surface-content reveal ${eventsVisible ? 'is-visible' : ''}`}
           ref={eventsRef}
-          style={{ position: 'relative', zIndex: 1 }}
         >
           <div className="events-section__header-row">
             <SectionHeading

@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, Calendar } from 'lucide-react';
 import type { Event, RegistrationStatus } from '../../types/event';
-import { EventArtwork, SuitGlyph } from '../ui/SuitGlyph';
+import { CornerFiligree, EngravedEventArt } from '../ui/CasinoMotifs';
+import { SuitGlyph } from '../ui/SuitGlyph';
 import './EventCard.css';
 
 const STATUS_LABELS: Record<RegistrationStatus, string> = {
@@ -21,8 +22,14 @@ export function EventCard({ event }: EventCardProps) {
       className="event-card"
       aria-label={`Explore details for ${event.title}`}
     >
+      <span className="event-card__sheen" aria-hidden="true" />
+      <CornerFiligree position="tl" size={20} tone="gold" className="event-card__filigree event-card__filigree--tl" />
+      <CornerFiligree position="tr" size={20} tone="gold" className="event-card__filigree event-card__filigree--tr" />
+      <CornerFiligree position="bl" size={20} tone="gold" className="event-card__filigree event-card__filigree--bl" />
+      <CornerFiligree position="br" size={20} tone="gold" className="event-card__filigree event-card__filigree--br" />
+
       <div className="event-card__media">
-        <span className="event-card__rank-badge" aria-hidden="true">
+        <span className="event-card__rank-badge tabular-nums" aria-hidden="true">
           <span>{event.rank}</span>
           <SuitGlyph suit={event.suit} size={11} />
         </span>
@@ -39,7 +46,7 @@ export function EventCard({ event }: EventCardProps) {
             loading="lazy"
           />
         ) : (
-          <EventArtwork motif={event.motif} suit={event.suit} />
+          <EngravedEventArt motif={event.motif} suit={event.suit} rank={event.rank} className="event-artwork-svg" />
         )}
       </div>
 

@@ -2,7 +2,9 @@ import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowUpRight, Globe, Mail, MapPin, Phone } from 'lucide-react';
 import { CLUB_INFO } from '../../data/events';
+import { LedgerDivider } from '../ui/CasinoMotifs';
 import { SuitGlyph } from '../ui/SuitGlyph';
+import { WaxSeal } from '../ui/WaxSeal';
 import './Footer.css';
 
 const CURRENT_YEAR = new Date().getFullYear();
@@ -72,9 +74,13 @@ export function Footer() {
         <div className="footer__grid">
           <div>
             <div className="footer__brand-row">
-              <span className="footer__crest" aria-hidden="true">
-                <SuitGlyph suit="spade" size={22} />
-              </span>
+              <WaxSeal
+                variant="oxblood"
+                size="sm"
+                suit="spade"
+                tilt={-4}
+                interactive
+              />
               <div>
                 <p className="footer__title">{CLUB_INFO.shortName}</p>
                 <p className="footer__subtitle">Finance &amp; Economics Club</p>
@@ -153,7 +159,7 @@ export function Footer() {
                     rel="noopener noreferrer"
                     className="footer__social-btn"
                   >
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
+                    <span className="footer__social-label">
                       <Icon size={15} />
                       {label}
                     </span>
@@ -166,7 +172,7 @@ export function Footer() {
                     className="footer__social-btn"
                     onClick={() => handlePlaceholderSocial(label)}
                   >
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
+                    <span className="footer__social-label">
                       <Icon size={15} />
                       {label} (TBA)
                     </span>
@@ -181,6 +187,10 @@ export function Footer() {
               </p>
             )}
           </div>
+        </div>
+
+        <div className="footer__seam">
+          <LedgerDivider suit="spade" tone="gold" />
         </div>
 
         <div className="footer__bottom">

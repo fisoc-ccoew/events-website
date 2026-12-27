@@ -133,6 +133,12 @@
   background: var(--gold-tint-strong);
 }
 
+.footer__social-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
 .footer__social-feedback {
   margin-top: 0.6rem;
   font-size: var(--text-xs);
@@ -140,11 +146,19 @@
   line-height: 1.5;
 }
 
+.footer__seam {
+  position: relative;
+  z-index: 1;
+  margin-top: 3rem;
+  display: flex;
+  justify-content: center;
+}
+
 .footer__bottom {
   position: relative;
   z-index: 1;
-  margin-top: 3.25rem;
-  padding-top: 1.5rem;
+  margin-top: 1.5rem;
+  padding-top: 1.4rem;
   border-top: 1px solid rgba(198, 165, 106, 0.18);
   display: flex;
   flex-wrap: wrap;

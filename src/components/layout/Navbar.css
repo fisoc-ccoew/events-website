@@ -35,15 +35,24 @@
 }
 
 .navbar__mark {
-  width: 38px;
-  height: 38px;
+  width: 40px;
+  height: 40px;
   display: grid;
   place-items: center;
   border-radius: var(--radius-xs);
   border: 1px solid var(--gold-line-strong);
-  background: linear-gradient(145deg, var(--color-wine) 0%, var(--color-oxblood-deep) 100%);
+  background: linear-gradient(145deg, var(--color-wine-bright) 0%, var(--color-oxblood-deep) 100%);
   color: var(--color-gold-bright);
-  box-shadow: inset 0 0 0 2px rgba(23, 19, 19, 0.35);
+  box-shadow:
+    inset 0 0 0 2px rgba(23, 19, 19, 0.42),
+    inset 0 0 0 3px rgba(198, 165, 106, 0.24),
+    0 6px 16px rgba(0, 0, 0, 0.34);
+  transition: transform var(--transition-fast), border-color var(--transition-fast);
+}
+
+.navbar__brand:hover .navbar__mark {
+  border-color: var(--color-gold-bright);
+  transform: translateY(-1px);
 }
 
 .navbar__brand-text {
@@ -124,6 +133,10 @@
   border: 1px solid var(--gold-line);
   background: rgba(69, 6, 9, 0.45);
   color: var(--color-parchment);
+}
+
+.navbar__toggle--visible {
+  display: inline-flex;
 }
 
 /* Mobile Drawer */

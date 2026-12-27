@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { AnimatePresence, motion } from 'motion/react';
 import { Menu, X } from 'lucide-react';
 import { CLUB_INFO } from '../../data/events';
+import { drawerPanel, modalBackdrop } from '../../lib/motion';
 import { Button } from '../ui/Button';
 import { SuitGlyph } from '../ui/SuitGlyph';
 import './Navbar.css';
@@ -140,64 +142,73 @@ export function Navbar() {
         </div>
       </header>
 
-      {menuOpen && (
-        <>
-          <div
-            className="navbar__drawer-backdrop"
-            aria-hidden="true"
-            onClick={() => setMenuOpen(false)}
-          />
-          <aside
-            id="mobile-navigation-drawer"
-            className="navbar__drawer"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Mobile navigation"
-          >
-            <div className="navbar__drawer-head">
-              <span className="navbar__brand-name">{CLUB_INFO.shortName}</span>
-              <button
-                type="button"
-                className="navbar__toggle"
-                style={{ display: 'inline-flex' }}
-                aria-label="Close navigation menu"
-                onClick={() => setMenuOpen(false)}
-              >
-                <X size={20} />
-              </button>
-            </div>
-
-            <nav className="navbar__drawer-links" aria-label="Mobile links">
-              {NAV_ITEMS.map((item) => (
-                <a
-                  key={item.label}
-                  href={`/#${item.sectionId ?? 'home'}`}
-                  className="navbar__drawer-link"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleSectionNav(item.sectionId ?? 'home');
-                  }}
+      <AnimatePresence>
+        {menuOpen && (
+          <>
+            <motion.div
+              className="navbar__drawer-backdrop"
+              aria-hidden="true"
+              variants={modalBackdrop}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
+              onClick={() => setMenuOpen(false)}
+            />
+            <motion.aside
+              id="mobile-navigation-drawer"
+              className="navbar__drawer"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Mobile navigation"
+              variants={drawerPanel}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
+            >
+              <div className="navbar__drawer-head">
+                <span className="navbar__brand-name">{CLUB_INFO.shortName}</span>
+                <button
+                  type="button"
+                  className="navbar__toggle navbar__toggle--visible"
+                  aria-label="Close navigation menu"
+                  onClick={() => setMenuOpen(false)}
                 >
-                  <span>{item.label}</span>
-                  <SuitGlyph suit="diamond" size={12} />
-                </a>
-              ))}
-            </nav>
+                  <X size={20} />
+                </button>
+              </div>
 
-            <div className="navbar__drawer-footer">
-              <Button
-                to="/events"
-                variant="primary"
-                fullWidth
-                onClick={() => setMenuOpen(false)}
-              >
-                Explore Events
-              </Button>
-              <p className="navbar__drawer-note">{CLUB_INFO.fullName}</p>
-            </div>
-          </aside>
-        </>
-      )}
+              <nav className="navbar__drawer-links" aria-label="Mobile links">
+                {NAV_ITEMS.map((item) => (
+                  <a
+                    key={item.label}
+                    href={`/#${item.sectionId ?? 'home'}`}
+                    className="navbar__drawer-link"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleSectionNav(item.sectionId ?? 'home');
+                    }}
+                  >
+                    <span>{item.label}</span>
+                    <SuitGlyph suit="diamond" size={12} />
+                  </a>
+                ))}
+              </nav>
+
+              <div className="navbar__drawer-footer">
+                <Button
+                  to="/events"
+                  variant="primary"
+                  fullWidth
+                  onClick={() => setMenuOpen(false)}
+                >
+                  Explore Events
+                </Button>
+                <p className="navbar__drawer-note">{CLUB_INFO.fullName}</p>
+              </div>
+            </motion.aside>
+          </>
+        )}
+      </AnimatePresence>
     </>
   );
 }

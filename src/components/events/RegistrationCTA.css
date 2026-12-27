@@ -1,9 +1,28 @@
 .reg-cta {
-  padding: 1.75rem;
+  position: relative;
+  padding: 1.85rem 1.75rem 1.75rem;
   border-radius: var(--radius-md);
   border: 1px solid var(--gold-line-strong);
-  background: linear-gradient(155deg, rgba(111, 23, 27, 0.48) 0%, rgba(23, 19, 19, 0.96) 100%);
-  box-shadow: var(--shadow-soft);
+  background: var(--surface-velvet-card);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+.reg-cta::before {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  border-radius: calc(var(--radius-md) - 5px);
+  border: 1px solid rgba(198, 165, 106, 0.2);
+  pointer-events: none;
+}
+
+.reg-cta__eyebrow,
+.reg-cta__title,
+.reg-cta__note,
+.reg-cta__feedback {
+  position: relative;
+  z-index: 1;
 }
 
 .reg-cta__eyebrow {

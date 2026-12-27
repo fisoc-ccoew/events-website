@@ -1,10 +1,18 @@
 .events-page__header {
   position: relative;
+  overflow: hidden;
   padding-top: calc(var(--nav-height) + clamp(2.5rem, 6vw, 4rem));
   padding-bottom: clamp(2.25rem, 5vw, 3.25rem);
   border-bottom: 1px solid var(--gold-line);
-  background:
-    radial-gradient(circle at 75% 18%, rgba(111, 23, 27, 0.72) 0%, rgba(69, 6, 9, 0.9) 46%, var(--color-charcoal) 100%);
+  background: var(--surface-velvet-header);
+}
+
+.events-page__ring {
+  position: absolute;
+  top: 50%;
+  right: -70px;
+  transform: translateY(-50%);
+  opacity: 0.55;
 }
 
 .events-page__controls {

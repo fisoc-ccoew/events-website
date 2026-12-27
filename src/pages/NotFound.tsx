@@ -1,5 +1,6 @@
 import { Button } from '../components/ui/Button';
-import { SuitGlyph } from '../components/ui/SuitGlyph';
+import { CardFrame } from '../components/ui/CardFrame';
+import { WaxSeal } from '../components/ui/WaxSeal';
 import './NotFound.css';
 
 interface NotFoundProps {
@@ -14,12 +15,12 @@ export function NotFound({
   return (
     <section className="not-found surface-oxblood">
       <div className="grain-overlay" aria-hidden="true" />
-      <div className="container">
-        <div className="not-found__card">
-          <div style={{ display: 'inline-flex', color: 'var(--color-gold)' }}>
-            <SuitGlyph suit="spade" size={28} />
+      <div className="container surface-content">
+        <CardFrame variant="oxblood" padding="lg" className="not-found__frame">
+          <div className="not-found__seal">
+            <WaxSeal variant="gold" size="sm" suit="spade" tilt={-5} />
           </div>
-          <p className="not-found__code">404</p>
+          <p className="not-found__code tabular-nums">404</p>
           <h1 className="not-found__title">{title}</h1>
           <p className="not-found__message">{message}</p>
           <div className="not-found__actions">
@@ -30,7 +31,7 @@ export function NotFound({
               Explore Events
             </Button>
           </div>
-        </div>
+        </CardFrame>
       </div>
     </section>
   );
