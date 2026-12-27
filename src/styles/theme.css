@@ -21,13 +21,40 @@
   --color-charcoal-soft: #221b1b;
   --color-charcoal-elevated: #2c2122;
 
+  /* Surface Gradients & Velvet Textures */
+  --surface-velvet:
+    radial-gradient(circle at 76% 24%, rgba(111, 23, 27, 0.78) 0%, rgba(69, 6, 9, 0.94) 46%, var(--color-charcoal) 98%);
+  --surface-velvet-header:
+    radial-gradient(circle at 78% 20%, rgba(111, 23, 27, 0.74) 0%, rgba(69, 6, 9, 0.92) 48%, var(--color-charcoal) 100%);
+  --surface-velvet-card:
+    radial-gradient(circle at 22% 14%, rgba(138, 32, 38, 0.34) 0%, transparent 56%),
+    linear-gradient(172deg, rgba(69, 6, 9, 0.56) 0%, rgba(28, 20, 20, 0.96) 56%, var(--color-charcoal) 100%);
+  --surface-parchment-grad:
+    radial-gradient(circle at 12% 16%, rgba(255, 252, 244, 0.72) 0%, transparent 48%),
+    radial-gradient(circle at 88% 84%, rgba(198, 165, 106, 0.2) 0%, transparent 50%),
+    linear-gradient(180deg, var(--color-parchment-light) 0%, var(--color-parchment) 50%, var(--color-parchment-deep) 100%);
+  --gold-sheen: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(223, 196, 143, 0.16) 50%,
+    transparent 100%
+  );
+  --gold-foil-btn: linear-gradient(
+    135deg,
+    var(--color-gold-bright) 0%,
+    var(--color-gold) 52%,
+    var(--color-gold-deep) 100%
+  );
+
   /* Translucent Accents & Borders */
   --gold-line: rgba(198, 165, 106, 0.32);
+  --gold-line-soft: rgba(198, 165, 106, 0.16);
   --gold-line-strong: rgba(198, 165, 106, 0.62);
   --gold-tint: rgba(198, 165, 106, 0.1);
   --gold-tint-strong: rgba(198, 165, 106, 0.18);
-  --parchment-muted: rgba(241, 229, 208, 0.78);
-  --parchment-subtle: rgba(241, 229, 208, 0.56);
+  --parchment-muted: rgba(241, 229, 208, 0.8);
+  --parchment-subtle: rgba(241, 229, 208, 0.6);
+  --felt-line: rgba(198, 165, 106, 0.032);
   --ink-primary: #171313;
   --ink-secondary: #3f2b2b;
   --ink-muted: #6b534c;

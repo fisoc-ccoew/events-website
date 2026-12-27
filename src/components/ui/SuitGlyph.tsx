@@ -201,11 +201,12 @@ export function EventArtwork({ motif, suit }: EventArtworkProps) {
       )}
 
       {/* Subtle corner suit stamp */}
-      <g transform="translate(286, 20)" fill="rgba(223,196,143,0.45)">
-        {suit === 'spade' && <circle cx="8" cy="8" r="3" />}
-        {suit === 'diamond' && <path d="M8 2 L13 8 L8 14 L3 8 Z" />}
-        {suit === 'club' && <circle cx="8" cy="8" r="3.2" />}
-        {suit === 'heart' && <circle cx="8" cy="8" r="3" />}
+      <g
+        transform="translate(284, 18)"
+        style={{ color: 'var(--color-gold-bright)' }}
+        opacity="0.55"
+      >
+        <SuitGlyph suit={suit} size={14} />
       </g>
     </svg>
   );

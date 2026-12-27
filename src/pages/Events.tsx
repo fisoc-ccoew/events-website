@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Search } from 'lucide-react';
 import { EVENT_CATEGORIES, EVENTS } from '../data/events';
 import { EventGrid } from '../components/events/EventGrid';
+import { GuillocheRing } from '../components/ui/CasinoMotifs';
 import { SectionHeading } from '../components/ui/SectionHeading';
 import './Events.css';
 
@@ -23,10 +24,13 @@ export function Events() {
   }, [activeCategory, query]);
 
   return (
-    <>
+    <div className="events-page">
       <header className="events-page__header">
         <div className="grain-overlay" aria-hidden="true" />
-        <div className="container" style={{ position: 'relative', zIndex: 1 }}>
+        <span className="events-page__harlequin events-page__harlequin--tr" aria-hidden="true" />
+        <span className="events-page__harlequin events-page__harlequin--bl" aria-hidden="true" />
+        <GuillocheRing size={360} tone="gold" className="events-page__ring" />
+        <div className="container surface-content">
           <SectionHeading
             eyebrow="Events Directory"
             title="All Flagship Events"
@@ -38,7 +42,7 @@ export function Events() {
 
       <section className="surface-dark section-pad" aria-label="Event listings">
         <div className="grain-overlay" aria-hidden="true" />
-        <div className="container" style={{ position: 'relative', zIndex: 1 }}>
+        <div className="container surface-content">
           <div className="events-page__controls">
             <div className="events-page__search">
               <Search size={16} className="events-page__search-icon" aria-hidden="true" />
@@ -55,7 +59,7 @@ export function Events() {
               />
             </div>
 
-            <p className="events-page__count">
+            <p className="events-page__count tabular-nums">
               Showing {filteredEvents.length} of {EVENTS.length} Tables
             </p>
           </div>
@@ -68,6 +72,6 @@ export function Events() {
           />
         </div>
       </section>
-    </>
+    </div>
   );
 }

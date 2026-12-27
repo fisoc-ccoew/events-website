@@ -1,0 +1,108 @@
+.wax-seal {
+  --seal-size: 76px;
+  --seal-rim-shadow: rgba(0, 0, 0, 0.45);
+  --seal-glint: rgba(248, 241, 228, 0.24);
+
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: var(--seal-size);
+  height: var(--seal-size);
+  flex-shrink: 0;
+  border-radius: 50%;
+  transform: rotate(var(--seal-tilt, -6deg));
+  transition:
+    transform var(--transition-base),
+    filter var(--transition-base);
+  user-select: none;
+}
+
+.wax-seal--sm {
+  --seal-size: 54px;
+}
+
+.wax-seal--md {
+  --seal-size: 78px;
+}
+
+.wax-seal--lg {
+  --seal-size: 108px;
+}
+
+.wax-seal__svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 8px 16px var(--seal-rim-shadow))
+    drop-shadow(0 2px 4px rgba(0, 0, 0, 0.32));
+  transition: filter var(--transition-base);
+}
+
+.wax-seal__sheen {
+  position: absolute;
+  inset: 14%;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at 30% 24%,
+    var(--seal-glint) 0%,
+    transparent 56%
+  );
+  opacity: 0.72;
+  transition: opacity var(--transition-base), transform var(--transition-base);
+}
+
+.wax-seal__text {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.wax-seal__ring-text {
+  font-family: var(--font-sans);
+  font-size: 6.4px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+
+/* Interactive state (opt-in) */
+.wax-seal--interactive {
+  cursor: pointer;
+}
+
+.wax-seal--interactive:hover {
+  transform: rotate(0deg) translateY(-2px) scale(1.04);
+}
+
+.wax-seal--interactive:hover .wax-seal__svg {
+  filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.5))
+    drop-shadow(0 0 12px rgba(198, 165, 106, 0.24));
+}
+
+.wax-seal--interactive:hover .wax-seal__sheen {
+  opacity: 1;
+  transform: scale(1.06);
+}
+
+@media (max-width: 520px) {
+  .wax-seal--lg {
+    --seal-size: 86px;
+  }
+
+  .wax-seal--md {
+    --seal-size: 64px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wax-seal,
+  .wax-seal__svg,
+  .wax-seal__sheen {
+    transition: none;
+  }
+
+  .wax-seal--interactive:hover {
+    transform: rotate(var(--seal-tilt, -6deg));
+  }
+}

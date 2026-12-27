@@ -1,0 +1,898 @@
+/* ==========================================================================
+   Cinematic 3D Falling Playing-Card & Poker-Chip Background Layer (Hero Only)
+   --------------------------------------------------------------------------
+   Architecture:
+   - Outer track (.falling-card-track / .falling-chip-track) owns diagonal
+     falling trajectory, depth blur, opacity, AND its own `perspective` so
+     per-card 3D foreshortening is never flattened by opacity/filter.
+   - Inner body (.falling-card__body / .falling-chip__body) uses pure
+     `transform-style: preserve-3d` with multi-axis rotateX/rotateY/rotateZ
+     tumbling so cards physically flip between detailed faces and vintage backs.
+   ========================================================================== */
+
+.hero-ambient {
+  --ambient-opacity-scale: 1;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+  contain: layout paint style;
+}
+
+/* Soft readability vignette behind the left headline column & top nav */
+.hero-ambient__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse 46% 62% at 24% 48%,
+      rgba(23, 19, 19, 0.68) 0%,
+      rgba(23, 19, 19, 0.34) 52%,
+      transparent 100%
+    ),
+    linear-gradient(
+      to bottom,
+      rgba(23, 19, 19, 0.32) 0%,
+      transparent 14%,
+      transparent 84%,
+      rgba(23, 19, 19, 0.38) 100%
+    );
+}
+
+/* -------------------------------------------------------------------------- */
+/* Playing Card Track & Physical 3D Card Body                                 */
+/* -------------------------------------------------------------------------- */
+
+.falling-card-track {
+  --card-w: 96px;
+  --card-base-opacity: 0.48;
+  --card-opacity: calc(var(--card-base-opacity) * var(--ambient-opacity-scale));
+  --card-blur: 0px;
+  --card-persp: 820px;
+  --fall-duration: 18s;
+  --fall-delay: 0s;
+  --tumble-duration: 8s;
+  --tumble-delay: 0s;
+
+  position: absolute;
+  top: 0;
+  width: var(--card-w);
+  aspect-ratio: 5 / 7;
+  margin-left: calc(var(--card-w) * -0.5);
+  perspective: var(--card-persp);
+  opacity: 0;
+  filter: blur(var(--card-blur));
+  will-change: transform, opacity;
+  animation-duration: var(--fall-duration);
+  animation-delay: var(--fall-delay);
+  animation-iteration-count: infinite;
+  animation-timing-function: linear;
+}
+
+.falling-card-track--far {
+  z-index: 1;
+}
+
+.falling-card-track--mid {
+  z-index: 3;
+}
+
+.falling-card-track--near {
+  z-index: 5;
+}
+
+.falling-card-track--se {
+  animation-name: card-fall-se;
+}
+
+.falling-card-track--sw {
+  animation-name: card-fall-sw;
+}
+
+.falling-card-track--glide-r {
+  animation-name: card-fall-glide-r;
+}
+
+.falling-card-track--glide-l {
+  animation-name: card-fall-glide-l;
+}
+
+.falling-card-track--drift-s {
+  animation-name: card-fall-drift-s;
+}
+
+.falling-card-track--sweep-r {
+  animation-name: card-fall-sweep-r;
+}
+
+/* Inner 3D tumbling container — NO opacity/filter/overflow here! */
+.falling-card__body {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  will-change: transform;
+  animation-duration: var(--tumble-duration);
+  animation-delay: var(--tumble-delay);
+  animation-iteration-count: infinite;
+  animation-timing-function: linear;
+}
+
+.falling-card__body--a {
+  animation-name: card-tumble-a;
+}
+
+.falling-card__body--b {
+  animation-name: card-tumble-b;
+}
+
+.falling-card__body--c {
+  animation-name: card-tumble-c;
+}
+
+.falling-card__body--d {
+  animation-name: card-tumble-d;
+}
+
+.falling-card__body--e {
+  animation-name: card-tumble-e;
+}
+
+.falling-card__body--f {
+  animation-name: card-tumble-f;
+}
+
+/* Cardstock planes (face, back, thin edges) */
+.pcard__plane {
+  position: absolute;
+  inset: 0;
+  border-radius: 7.5% / 5.4%;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  box-shadow:
+    0 22px 46px rgba(0, 0, 0, 0.56),
+    0 6px 14px rgba(0, 0, 0, 0.36);
+}
+
+.falling-card-track--far .pcard__plane {
+  box-shadow:
+    0 14px 28px rgba(0, 0, 0, 0.42),
+    0 3px 8px rgba(0, 0, 0, 0.24);
+}
+
+.falling-card-track--near .pcard__plane {
+  box-shadow:
+    0 28px 58px rgba(0, 0, 0, 0.64),
+    0 10px 22px rgba(0, 0, 0, 0.42);
+}
+
+.falling-card-track--gilded .pcard__plane {
+  box-shadow:
+    0 24px 52px rgba(0, 0, 0, 0.58),
+    0 0 22px rgba(223, 196, 143, 0.22),
+    0 0 0 0.5px rgba(223, 196, 143, 0.45);
+}
+
+.pcard__face {
+  transform: translateZ(0.95px);
+}
+
+.pcard__back {
+  transform: rotateY(180deg) translateZ(0.95px);
+}
+
+/* Thin rounded cardstock thickness slices visible when edge-on */
+.pcard__edge {
+  position: absolute;
+  inset: 0;
+  border-radius: 7.5% / 5.4%;
+  pointer-events: none;
+}
+
+.pcard__edge--mid {
+  background: linear-gradient(135deg, #d8c39b 0%, #b99e71 50%, #e6d7b8 100%);
+  transform: translateZ(0px);
+}
+
+.pcard__edge--rim {
+  background: linear-gradient(135deg, #f3e6cc 0%, #c6a56a 50%, #f3e6cc 100%);
+  transform: translateZ(-0.42px);
+}
+
+.falling-card-track--gilded .pcard__edge--mid {
+  background: linear-gradient(135deg, #f0d9a3 0%, #a88240 50%, #f0d9a3 100%);
+}
+
+.pcard__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Moving specular gold-foil highlight on selected gilded cards */
+.pcard__glint {
+  position: absolute;
+  inset: -20%;
+  pointer-events: none;
+  background: linear-gradient(
+    118deg,
+    transparent 34%,
+    rgba(248, 232, 188, 0.12) 44%,
+    rgba(255, 244, 212, 0.42) 50%,
+    rgba(223, 196, 143, 0.14) 56%,
+    transparent 66%
+  );
+  transform: translate3d(-110%, 0, 0);
+  animation: card-gold-glint 6.4s ease-in-out infinite;
+  animation-delay: var(--tumble-delay);
+  mix-blend-mode: screen;
+}
+
+.pcard__glint--back {
+  animation-delay: calc(var(--tumble-delay) - 2.6s);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Falling 3D Casino Poker Chips                                              */
+/* -------------------------------------------------------------------------- */
+
+.falling-chip-track {
+  --chip-size: 42px;
+  --chip-base-opacity: 0.48;
+  --card-opacity: calc(var(--chip-base-opacity) * var(--ambient-opacity-scale));
+  --chip-blur: 0px;
+  --fall-duration: 21s;
+  --fall-delay: 0s;
+  --tumble-duration: 7s;
+  --tumble-delay: 0s;
+
+  position: absolute;
+  top: 0;
+  width: var(--chip-size);
+  height: var(--chip-size);
+  margin-left: calc(var(--chip-size) * -0.5);
+  perspective: 680px;
+  z-index: 4;
+  opacity: 0;
+  filter: blur(var(--chip-blur));
+  will-change: transform, opacity;
+  animation-duration: var(--fall-duration);
+  animation-delay: var(--fall-delay);
+  animation-iteration-count: infinite;
+  animation-timing-function: linear;
+}
+
+.falling-chip__body {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  will-change: transform;
+  animation-duration: var(--tumble-duration);
+  animation-delay: var(--tumble-delay);
+  animation-iteration-count: infinite;
+  animation-timing-function: linear;
+}
+
+.falling-chip__body--1 {
+  animation-name: chip-tumble-a;
+}
+
+.falling-chip__body--2 {
+  animation-name: chip-tumble-b;
+}
+
+.falling-chip__body--3 {
+  animation-name: chip-tumble-c;
+}
+
+.pchip__plane {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.pchip__front {
+  transform: translateZ(1.9px);
+}
+
+.pchip__back {
+  transform: rotateY(180deg) translateZ(1.9px);
+}
+
+.pchip__edge {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  transform: translateZ(-0.6px);
+}
+
+.pchip__edge--mid {
+  transform: translateZ(0.6px);
+}
+
+.pchip__edge--oxblood {
+  background: repeating-conic-gradient(
+    from 0deg,
+    #dfc48f 0deg 14deg,
+    #450609 14deg 30deg
+  );
+}
+
+.pchip__edge--charcoal {
+  background: repeating-conic-gradient(
+    from 0deg,
+    #c6a56a 0deg 14deg,
+    #1c1616 14deg 30deg
+  );
+}
+
+.pchip__edge--parchment {
+  background: repeating-conic-gradient(
+    from 0deg,
+    #6f171b 0deg 14deg,
+    #dfd0b2 14deg 30deg
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* Delicate Antique-Gold Dust Motes                                           */
+/* -------------------------------------------------------------------------- */
+
+.ambient-mote {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--color-gold-bright);
+  box-shadow: 0 0 8px rgba(223, 196, 143, 0.78);
+  opacity: 0;
+  will-change: transform, opacity;
+  z-index: 2;
+  animation: hero-mote-rise 16s ease-in-out infinite;
+}
+
+.ambient-mote--1 {
+  left: 14%;
+  bottom: 14%;
+  animation-delay: -2s;
+  animation-duration: 15s;
+}
+
+.ambient-mote--2 {
+  left: 36%;
+  bottom: 22%;
+  width: 2px;
+  height: 2px;
+  animation-delay: -8s;
+  animation-duration: 19s;
+}
+
+.ambient-mote--3 {
+  left: 58%;
+  bottom: 16%;
+  animation-delay: -5s;
+  animation-duration: 17s;
+}
+
+.ambient-mote--4 {
+  right: 22%;
+  bottom: 28%;
+  width: 4px;
+  height: 4px;
+  animation-delay: -11s;
+  animation-duration: 21s;
+}
+
+.ambient-mote--5 {
+  right: 9%;
+  bottom: 18%;
+  width: 2px;
+  height: 2px;
+  animation-delay: -14s;
+  animation-duration: 18s;
+}
+
+.ambient-mote--6 {
+  left: 72%;
+  bottom: 42%;
+  animation-delay: -3s;
+  animation-duration: 20s;
+}
+
+.ambient-mote--7 {
+  left: 24%;
+  bottom: 38%;
+  width: 2.5px;
+  height: 2.5px;
+  animation-delay: -9.5s;
+  animation-duration: 16.5s;
+}
+
+.ambient-mote--8 {
+  right: 34%;
+  bottom: 10%;
+  width: 3px;
+  height: 3px;
+  animation-delay: -12.2s;
+  animation-duration: 22s;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Non-linear Diagonal Falling Trajectories (Air-Resistance Flutter Physics)  */
+/* -------------------------------------------------------------------------- */
+
+@keyframes card-fall-se {
+  0% {
+    opacity: 0;
+    transform: translate3d(-48px, -210px, 0) scale(0.95);
+    animation-timing-function: cubic-bezier(0.32, 0.08, 0.62, 0.92);
+  }
+  8% {
+    opacity: var(--card-opacity);
+  }
+  24% {
+    transform: translate3d(26px, 12svh, 0) scale(1);
+    animation-timing-function: cubic-bezier(0.45, 0.04, 0.55, 0.96);
+  }
+  44% {
+    transform: translate3d(-12px, 34svh, 0) scale(1.03);
+    animation-timing-function: cubic-bezier(0.34, 0.1, 0.66, 0.9);
+  }
+  66% {
+    transform: translate3d(78px, 64svh, 0) scale(1);
+    animation-timing-function: cubic-bezier(0.42, 0.05, 0.58, 0.95);
+  }
+  86% {
+    opacity: var(--card-opacity);
+    transform: translate3d(134px, 88svh, 0) scale(0.97);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(172px, calc(100svh + 230px), 0) scale(0.94);
+  }
+}
+
+@keyframes card-fall-sw {
+  0% {
+    opacity: 0;
+    transform: translate3d(46px, -215px, 0) scale(0.96);
+    animation-timing-function: cubic-bezier(0.36, 0.06, 0.64, 0.94);
+  }
+  9% {
+    opacity: var(--card-opacity);
+  }
+  26% {
+    transform: translate3d(-34px, 16svh, 0) scale(1.02);
+    animation-timing-function: cubic-bezier(0.44, 0.08, 0.56, 0.92);
+  }
+  48% {
+    transform: translate3d(-96px, 42svh, 0) scale(1.05);
+    animation-timing-function: cubic-bezier(0.32, 0.06, 0.68, 0.94);
+  }
+  70% {
+    transform: translate3d(-148px, 68svh, 0) scale(1.01);
+    animation-timing-function: cubic-bezier(0.42, 0.04, 0.58, 0.96);
+  }
+  88% {
+    opacity: var(--card-opacity);
+    transform: translate3d(-186px, 90svh, 0) scale(0.97);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-224px, calc(100svh + 235px), 0) scale(0.93);
+  }
+}
+
+@keyframes card-fall-glide-r {
+  0% {
+    opacity: 0;
+    transform: translate3d(-60px, -205px, 0) scale(0.94);
+    animation-timing-function: cubic-bezier(0.28, 0.1, 0.56, 0.9);
+  }
+  8% {
+    opacity: var(--card-opacity);
+  }
+  22% {
+    transform: translate3d(42px, 14svh, 0) scale(1.01);
+    animation-timing-function: cubic-bezier(0.5, 0.02, 0.5, 0.98);
+  }
+  40% {
+    transform: translate3d(118px, 28svh, 0) scale(1.04);
+    animation-timing-function: cubic-bezier(0.35, 0.12, 0.62, 0.88);
+  }
+  62% {
+    transform: translate3d(68px, 56svh, 0) scale(1.02);
+    animation-timing-function: cubic-bezier(0.42, 0.06, 0.58, 0.94);
+  }
+  84% {
+    opacity: var(--card-opacity);
+    transform: translate3d(156px, 84svh, 0) scale(0.98);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(206px, calc(100svh + 230px), 0) scale(0.94);
+  }
+}
+
+@keyframes card-fall-glide-l {
+  0% {
+    opacity: 0;
+    transform: translate3d(38px, -210px, 0) scale(0.95);
+    animation-timing-function: cubic-bezier(0.34, 0.08, 0.62, 0.92);
+  }
+  9% {
+    opacity: var(--card-opacity);
+  }
+  28% {
+    transform: translate3d(-58px, 22svh, 0) scale(1.02);
+    animation-timing-function: cubic-bezier(0.48, 0.04, 0.52, 0.96);
+  }
+  52% {
+    transform: translate3d(-18px, 46svh, 0) scale(1.05);
+    animation-timing-function: cubic-bezier(0.3, 0.08, 0.7, 0.92);
+  }
+  74% {
+    transform: translate3d(-128px, 72svh, 0) scale(1.01);
+    animation-timing-function: cubic-bezier(0.42, 0.05, 0.58, 0.95);
+  }
+  89% {
+    opacity: var(--card-opacity);
+    transform: translate3d(-162px, 92svh, 0) scale(0.97);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-196px, calc(100svh + 235px), 0) scale(0.93);
+  }
+}
+
+@keyframes card-fall-drift-s {
+  0% {
+    opacity: 0;
+    transform: translate3d(0px, -215px, 0) scale(0.95);
+    animation-timing-function: cubic-bezier(0.38, 0.05, 0.62, 0.95);
+  }
+  8% {
+    opacity: var(--card-opacity);
+  }
+  25% {
+    transform: translate3d(52px, 16svh, 0) scale(1);
+    animation-timing-function: cubic-bezier(0.44, 0.06, 0.56, 0.94);
+  }
+  50% {
+    transform: translate3d(-44px, 46svh, 0) scale(1.03);
+    animation-timing-function: cubic-bezier(0.36, 0.08, 0.64, 0.92);
+  }
+  75% {
+    transform: translate3d(38px, 74svh, 0) scale(1);
+    animation-timing-function: cubic-bezier(0.42, 0.05, 0.58, 0.95);
+  }
+  90% {
+    opacity: var(--card-opacity);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-24px, calc(100svh + 230px), 0) scale(0.94);
+  }
+}
+
+@keyframes card-fall-sweep-r {
+  0% {
+    opacity: 0;
+    transform: translate3d(-72px, -205px, 0) scale(0.94);
+    animation-timing-function: cubic-bezier(0.3, 0.08, 0.66, 0.92);
+  }
+  10% {
+    opacity: var(--card-opacity);
+  }
+  30% {
+    transform: translate3d(48px, 20svh, 0) scale(1);
+    animation-timing-function: cubic-bezier(0.46, 0.04, 0.54, 0.96);
+  }
+  56% {
+    transform: translate3d(142px, 50svh, 0) scale(1.02);
+    animation-timing-function: cubic-bezier(0.36, 0.08, 0.64, 0.92);
+  }
+  80% {
+    opacity: var(--card-opacity);
+    transform: translate3d(218px, 78svh, 0) scale(0.97);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(284px, calc(100svh + 230px), 0) scale(0.93);
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Continuous Multi-Axis 3D Card Tumbling (Reveals Faces & Vintage Backs)     */
+/* -------------------------------------------------------------------------- */
+
+@keyframes card-tumble-a {
+  0% {
+    transform: rotateX(14deg) rotateY(18deg) rotateZ(-16deg);
+  }
+  25% {
+    transform: rotateX(112deg) rotateY(146deg) rotateZ(54deg);
+  }
+  50% {
+    transform: rotateX(198deg) rotateY(264deg) rotateZ(158deg);
+  }
+  75% {
+    transform: rotateX(292deg) rotateY(328deg) rotateZ(254deg);
+  }
+  100% {
+    transform: rotateX(374deg) rotateY(378deg) rotateZ(344deg);
+  }
+}
+
+@keyframes card-tumble-b {
+  0% {
+    transform: rotateX(-18deg) rotateY(164deg) rotateZ(14deg);
+  }
+  25% {
+    transform: rotateX(76deg) rotateY(32deg) rotateZ(-62deg);
+  }
+  50% {
+    transform: rotateX(188deg) rotateY(-128deg) rotateZ(-154deg);
+  }
+  75% {
+    transform: rotateX(274deg) rotateY(-184deg) rotateZ(-258deg);
+  }
+  100% {
+    transform: rotateX(342deg) rotateY(-196deg) rotateZ(-346deg);
+  }
+}
+
+@keyframes card-tumble-c {
+  0% {
+    transform: rotateX(22deg) rotateY(-28deg) rotateZ(20deg);
+  }
+  20% {
+    transform: rotateX(94deg) rotateY(84deg) rotateZ(98deg);
+  }
+  45% {
+    transform: rotateX(166deg) rotateY(206deg) rotateZ(186deg);
+  }
+  72% {
+    transform: rotateX(282deg) rotateY(298deg) rotateZ(284deg);
+  }
+  100% {
+    transform: rotateX(382deg) rotateY(332deg) rotateZ(380deg);
+  }
+}
+
+@keyframes card-tumble-d {
+  0% {
+    transform: rotateX(12deg) rotateY(196deg) rotateZ(-8deg);
+  }
+  30% {
+    transform: rotateX(-98deg) rotateY(72deg) rotateZ(78deg);
+  }
+  55% {
+    transform: rotateX(-196deg) rotateY(-46deg) rotateZ(176deg);
+  }
+  80% {
+    transform: rotateX(-292deg) rotateY(-126deg) rotateZ(274deg);
+  }
+  100% {
+    transform: rotateX(-348deg) rotateY(-164deg) rotateZ(352deg);
+  }
+}
+
+@keyframes card-tumble-e {
+  0% {
+    transform: rotateX(-12deg) rotateY(34deg) rotateZ(-22deg);
+  }
+  25% {
+    transform: rotateX(-106deg) rotateY(172deg) rotateZ(-108deg);
+  }
+  50% {
+    transform: rotateX(-194deg) rotateY(296deg) rotateZ(-204deg);
+  }
+  75% {
+    transform: rotateX(-286deg) rotateY(348deg) rotateZ(-296deg);
+  }
+  100% {
+    transform: rotateX(-372deg) rotateY(394deg) rotateZ(-382deg);
+  }
+}
+
+@keyframes card-tumble-f {
+  0% {
+    transform: rotateX(18deg) rotateY(142deg) rotateZ(12deg);
+  }
+  28% {
+    transform: rotateX(134deg) rotateY(258deg) rotateZ(-74deg);
+  }
+  54% {
+    transform: rotateX(218deg) rotateY(386deg) rotateZ(-172deg);
+  }
+  80% {
+    transform: rotateX(308deg) rotateY(464deg) rotateZ(-268deg);
+  }
+  100% {
+    transform: rotateX(378deg) rotateY(502deg) rotateZ(-348deg);
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Poker Chip 3D Tumble                                                       */
+/* -------------------------------------------------------------------------- */
+
+@keyframes chip-tumble-a {
+  0% {
+    transform: rotateX(18deg) rotateY(0deg) rotateZ(0deg);
+  }
+  50% {
+    transform: rotateX(202deg) rotateY(188deg) rotateZ(176deg);
+  }
+  100% {
+    transform: rotateX(378deg) rotateY(360deg) rotateZ(360deg);
+  }
+}
+
+@keyframes chip-tumble-b {
+  0% {
+    transform: rotateX(-24deg) rotateY(140deg) rotateZ(20deg);
+  }
+  50% {
+    transform: rotateX(162deg) rotateY(-46deg) rotateZ(200deg);
+  }
+  100% {
+    transform: rotateX(336deg) rotateY(-220deg) rotateZ(380deg);
+  }
+}
+
+@keyframes chip-tumble-c {
+  0% {
+    transform: rotateX(32deg) rotateY(45deg) rotateZ(-18deg);
+  }
+  50% {
+    transform: rotateX(-148deg) rotateY(228deg) rotateZ(-198deg);
+  }
+  100% {
+    transform: rotateX(-328deg) rotateY(405deg) rotateZ(-378deg);
+  }
+}
+
+/* Gold foil highlight shimmer sweeping diagonally across gilded cards */
+@keyframes card-gold-glint {
+  0%,
+  26% {
+    transform: translate3d(-115%, 0, 0);
+  }
+  52% {
+    transform: translate3d(115%, 0, 0);
+  }
+  100% {
+    transform: translate3d(115%, 0, 0);
+  }
+}
+
+@keyframes hero-mote-rise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.6);
+  }
+  25% {
+    opacity: 0.68;
+  }
+  65% {
+    opacity: 0.42;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(18px, -135px, 0) scale(1.1);
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Responsive Adaptations (Tablet & Mobile)                                   */
+/* -------------------------------------------------------------------------- */
+
+@media (max-width: 980px) {
+  .hero-ambient {
+    --ambient-opacity-scale: 0.8;
+  }
+
+  .ambient--tablet-hide {
+    display: none;
+  }
+
+  .falling-card-track {
+    width: calc(var(--card-w) * 0.84);
+    margin-left: calc(var(--card-w) * -0.42);
+  }
+
+  .hero-ambient__scrim {
+    background:
+      radial-gradient(
+        ellipse 82% 54% at 50% 34%,
+        rgba(23, 19, 19, 0.66) 0%,
+        rgba(23, 19, 19, 0.3) 58%,
+        transparent 100%
+      ),
+      linear-gradient(
+        to bottom,
+        rgba(23, 19, 19, 0.32) 0%,
+        transparent 15%,
+        transparent 85%,
+        rgba(23, 19, 19, 0.36) 100%
+      );
+  }
+}
+
+@media (max-width: 560px) {
+  .hero-ambient {
+    --ambient-opacity-scale: 0.44;
+  }
+
+  .ambient--mobile-hide {
+    display: none;
+  }
+
+  .falling-card-track {
+    width: calc(var(--card-w) * 0.66);
+    margin-left: calc(var(--card-w) * -0.33);
+    opacity: 0;
+  }
+
+  .hero-ambient__scrim {
+    background:
+      radial-gradient(
+        ellipse 92% 56% at 50% 42%,
+        rgba(23, 19, 19, 0.72) 0%,
+        rgba(23, 19, 19, 0.38) 62%,
+        transparent 100%
+      ),
+      linear-gradient(
+        to bottom,
+        rgba(23, 19, 19, 0.34) 0%,
+        transparent 14%,
+        transparent 84%,
+        rgba(23, 19, 19, 0.38) 100%
+      );
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Reduced Motion: Calm Static Scatter With Zero Continuous Animation         */
+/* -------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .falling-card-track,
+  .falling-chip-track,
+  .falling-card__body,
+  .falling-chip__body,
+  .pcard__glint,
+  .ambient-mote {
+    animation: none !important;
+    will-change: auto;
+  }
+
+  .falling-card-track {
+    top: var(--reduced-top, 20%);
+    opacity: 0.22;
+    transform: rotate(var(--reduced-rot, 0deg));
+  }
+
+  .falling-chip-track {
+    top: var(--reduced-top, 28%);
+    opacity: 0.2;
+  }
+
+  .falling-card-track--gilded .falling-card__body {
+    transform: rotateX(12deg) rotateY(-18deg);
+  }
+
+  .pcard__glint,
+  .ambient-mote {
+    display: none;
+  }
+}

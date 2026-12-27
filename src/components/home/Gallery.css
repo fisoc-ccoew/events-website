@@ -59,9 +59,7 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  background:
-    radial-gradient(circle at 80% 18%, rgba(198, 165, 106, 0.2) 0%, transparent 50%),
-    linear-gradient(155deg, #3b070a 0%, #1d1616 100%);
+  background: var(--surface-velvet-card);
 }
 
 .gallery-tile__placeholder::before {

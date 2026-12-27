@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { ChevronLeft, ChevronRight, ImageIcon, Maximize2, X } from 'lucide-react';
 import { GALLERY_ITEMS } from '../../data/events';
 import { useScrollReveal } from '../../hooks/useScrollReveal';
+import { modalBackdrop, modalPanel } from '../../lib/motion';
 import { SectionHeading } from '../ui/SectionHeading';
 import { SuitGlyph } from '../ui/SuitGlyph';
 import './Gallery.css';
@@ -108,68 +110,81 @@ export function Gallery() {
         </div>
       </div>
 
-      {activeItem && (
-        <div
-          className="lightbox"
-          role="dialog"
-          aria-modal="true"
-          aria-label={activeItem.label}
-          onClick={() => setActiveIndex(null)}
-        >
-          <div className="lightbox__panel" onClick={(e) => e.stopPropagation()}>
-            <button
-              type="button"
-              className="lightbox__btn lightbox__close"
-              aria-label="Close lightbox"
-              onClick={() => setActiveIndex(null)}
+      <AnimatePresence>
+        {activeItem && (
+          <motion.div
+            className="lightbox"
+            role="dialog"
+            aria-modal="true"
+            aria-label={activeItem.label}
+            variants={modalBackdrop}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
+            onClick={() => setActiveIndex(null)}
+          >
+            <motion.div
+              className="lightbox__panel"
+              variants={modalPanel}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
+              onClick={(e) => e.stopPropagation()}
             >
-              <X size={18} />
-            </button>
+              <button
+                type="button"
+                className="lightbox__btn lightbox__close"
+                aria-label="Close lightbox"
+                onClick={() => setActiveIndex(null)}
+              >
+                <X size={18} />
+              </button>
 
-            <div className="lightbox__media">
-              {activeItem.src ? (
-                <img src={activeItem.src} alt={activeItem.label} />
-              ) : (
-                <>
-                  <span className="lightbox__placeholder-suit">
-                    <SuitGlyph suit={activeItem.suit} size={46} />
-                  </span>
-                  <span className="placeholder-tag">Photo Slot Available</span>
-                  <p className="lightbox__placeholder-note">{activeItem.subtitle}</p>
-                </>
-              )}
-            </div>
+              <div className="lightbox__media">
+                {activeItem.src ? (
+                  <img src={activeItem.src} alt={activeItem.label} />
+                ) : (
+                  <>
+                    <span className="lightbox__placeholder-suit">
+                      <SuitGlyph suit={activeItem.suit} size={46} />
+                    </span>
+                    <span className="placeholder-tag">Photo Slot Available</span>
+                    <p className="lightbox__placeholder-note">{activeItem.subtitle}</p>
+                  </>
+                )}
+              </div>
 
-            <div className="lightbox__footer">
-              <div>
-                <h3 className="lightbox__title">{activeItem.label}</h3>
-                <p className="lightbox__sub">
-                  Frame {(activeIndex ?? 0) + 1} of {GALLERY_ITEMS.length} &middot; Use arrow keys
-                  or Escape
-                </p>
+              <div className="lightbox__footer">
+                <div>
+                  <h3 className="lightbox__title">{activeItem.label}</h3>
+                  <p className="lightbox__sub tabular-nums">
+                    Frame {(activeIndex ?? 0) + 1} of {GALLERY_ITEMS.length} &middot; Use arrow keys
+                    or Escape
+                  </p>
+                </div>
+                <div className="lightbox__controls">
+                  <button
+                    type="button"
+                    className="lightbox__btn"
+                    aria-label="Previous image"
+                    onClick={showPrev}
+                  >
+                    <ChevronLeft size={18} />
+                  </button>
+                  <button
+                    type="button"
+                    className="lightbox__btn"
+                    aria-label="Next image"
+                    onClick={showNext}
+                  >
+                    <ChevronRight size={18} />
+                  </button>
+                </div>
               </div>
-              <div className="lightbox__controls">
-                <button
-                  type="button"
-                  className="lightbox__btn"
-                  aria-label="Previous image"
-                  onClick={showPrev}
-                >
-                  <ChevronLeft size={18} />
-                </button>
-                <button
-                  type="button"
-                  className="lightbox__btn"
-                  aria-label="Next image"
-                  onClick={showNext}
-                >
-                  <ChevronRight size={18} />
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 }

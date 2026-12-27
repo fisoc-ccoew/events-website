@@ -12,7 +12,11 @@ import {
   Users,
 } from 'lucide-react';
 import type { Event } from '../../types/event';
-import { EventArtwork, SuitGlyph } from '../ui/SuitGlyph';
+import { motion } from 'motion/react';
+import { CardFrame } from '../ui/CardFrame';
+import { EngravedEventArt, GuillocheRing } from '../ui/CasinoMotifs';
+import { SuitGlyph } from '../ui/SuitGlyph';
+import { LUXURY_EASE, revealItem, VIEWPORT_ONCE } from '../../lib/motion';
 import { EventGrid } from './EventGrid';
 import { RegistrationCTA } from './RegistrationCTA';
 import { SectionHeading } from '../ui/SectionHeading';
@@ -37,7 +41,8 @@ export function EventDetailsContent({ event, relatedEvents }: EventDetailsConten
     <article>
       <header className="event-detail__hero">
         <div className="grain-overlay" aria-hidden="true" />
-        <div className="container">
+        <GuillocheRing size={380} tone="gold" className="event-detail__ring" />
+        <div className="container surface-content">
           <Link to="/events" className="event-detail__back">
             <ArrowLeft size={14} aria-hidden="true" />
             <span>Back to All Events</span>
@@ -62,11 +67,11 @@ export function EventDetailsContent({ event, relatedEvents }: EventDetailsConten
               {event.image ? (
                 <img src={event.image} alt={event.title} />
               ) : (
-                <EventArtwork motif={event.motif} suit={event.suit} />
+                <EngravedEventArt motif={event.motif} suit={event.suit} rank={event.rank} />
               )}
               <div className="event-detail__art-meta">
                 <span>{event.accentNote}</span>
-                <span>
+                <span className="tabular-nums">
                   {event.rank} &middot; {event.suit}
                 </span>
               </div>
@@ -89,72 +94,103 @@ export function EventDetailsContent({ event, relatedEvents }: EventDetailsConten
 
       <section className="event-detail__body surface-parchment">
         <div className="grain-overlay" aria-hidden="true" />
-        <div className="container event-detail__grid" style={{ position: 'relative', zIndex: 1 }}>
+        <div className="container event-detail__grid surface-content">
           <div className="event-detail__main">
-            <section className="detail-block" aria-labelledby="overview-heading">
-              <h2 id="overview-heading" className="detail-block__title">
-                <SuitGlyph suit={event.suit} size={16} />
-                <span>Event Overview</span>
-              </h2>
-              <p className="detail-block__prose">{event.description}</p>
-            </section>
+            <motion.div
+              variants={revealItem}
+              initial="hidden"
+              whileInView="visible"
+              viewport={VIEWPORT_ONCE}
+            >
+              <CardFrame variant="parchment" padding="md" as="section" className="detail-block-frame">
+                <h2 id="overview-heading" className="detail-block__title">
+                  <SuitGlyph suit={event.suit} size={16} />
+                  <span>Event Overview</span>
+                </h2>
+                <p className="detail-block__prose">{event.description}</p>
+              </CardFrame>
+            </motion.div>
 
-            <section className="detail-block" aria-labelledby="schedule-heading">
-              <h2 id="schedule-heading" className="detail-block__title">
-                <SuitGlyph suit="diamond" size={16} />
-                <span>Rounds &amp; Schedule</span>
-              </h2>
-              <ol className="detail-timeline">
-                {event.schedule.map((item, idx) => (
-                  <li key={item} className="detail-timeline__item">
-                    <span className="detail-timeline__num" aria-hidden="true">
-                      {idx + 1}
-                    </span>
-                    <p className="detail-timeline__text">{item}</p>
-                  </li>
-                ))}
-              </ol>
-            </section>
+            <motion.div
+              variants={revealItem}
+              initial="hidden"
+              whileInView="visible"
+              viewport={VIEWPORT_ONCE}
+              transition={{ duration: 0.52, ease: LUXURY_EASE, delay: 0.05 }}
+            >
+              <CardFrame variant="parchment" padding="md" as="section" className="detail-block-frame">
+                <h2 id="schedule-heading" className="detail-block__title">
+                  <SuitGlyph suit="diamond" size={16} />
+                  <span>Rounds &amp; Schedule</span>
+                </h2>
+                <ol className="detail-timeline">
+                  {event.schedule.map((item, idx) => (
+                    <li key={item} className="detail-timeline__item">
+                      <span className="detail-timeline__num tabular-nums" aria-hidden="true">
+                        {idx + 1}
+                      </span>
+                      <p className="detail-timeline__text">{item}</p>
+                    </li>
+                  ))}
+                </ol>
+              </CardFrame>
+            </motion.div>
 
-            <section className="detail-block" aria-labelledby="rules-heading">
-              <h2 id="rules-heading" className="detail-block__title">
-                <SuitGlyph suit="club" size={16} />
-                <span>Rules &amp; Guidelines</span>
-              </h2>
-              <ul className="detail-rules">
-                {event.rules.map((rule) => (
-                  <li key={rule} className="detail-rules__item">
-                    <span className="detail-rules__marker" aria-hidden="true">
-                      <SuitGlyph suit="diamond" size={10} />
-                    </span>
-                    <span>{rule}</span>
-                  </li>
-                ))}
-              </ul>
-            </section>
+            <motion.div
+              variants={revealItem}
+              initial="hidden"
+              whileInView="visible"
+              viewport={VIEWPORT_ONCE}
+              transition={{ duration: 0.52, ease: LUXURY_EASE, delay: 0.08 }}
+            >
+              <CardFrame variant="parchment" padding="md" as="section" className="detail-block-frame">
+                <h2 id="rules-heading" className="detail-block__title">
+                  <SuitGlyph suit="club" size={16} />
+                  <span>Rules &amp; Guidelines</span>
+                </h2>
+                <ul className="detail-rules">
+                  {event.rules.map((rule) => (
+                    <li key={rule} className="detail-rules__item">
+                      <span className="detail-rules__marker" aria-hidden="true">
+                        <SuitGlyph suit="diamond" size={10} />
+                      </span>
+                      <span>{rule}</span>
+                    </li>
+                  ))}
+                </ul>
+              </CardFrame>
+            </motion.div>
 
-            <section className="detail-block" aria-labelledby="event-gallery-heading">
-              <h2 id="event-gallery-heading" className="detail-block__title">
-                <ImageIcon size={18} aria-hidden="true" />
-                <span>Event Gallery Slots</span>
-              </h2>
-              <div className="detail-gallery">
-                {event.gallery.map((slot) => (
-                  <div key={slot} className="detail-gallery__slot">
-                    <SuitGlyph suit={event.suit} size={22} />
-                    <span>{slot}</span>
-                  </div>
-                ))}
-              </div>
-            </section>
+            <motion.div
+              variants={revealItem}
+              initial="hidden"
+              whileInView="visible"
+              viewport={VIEWPORT_ONCE}
+              transition={{ duration: 0.52, ease: LUXURY_EASE, delay: 0.1 }}
+            >
+              <CardFrame variant="parchment" padding="md" as="section" className="detail-block-frame">
+                <h2 id="event-gallery-heading" className="detail-block__title">
+                  <ImageIcon size={18} aria-hidden="true" />
+                  <span>Event Gallery Slots</span>
+                </h2>
+                <div className="detail-gallery">
+                  {event.gallery.map((slot) => (
+                    <div key={slot} className="detail-gallery__slot">
+                      <SuitGlyph suit={event.suit} size={22} />
+                      <span>{slot}</span>
+                    </div>
+                  ))}
+                </div>
+              </CardFrame>
+            </motion.div>
           </div>
 
           <aside className="event-detail__sidebar" aria-label="Registration and contact">
             <RegistrationCTA event={event} />
 
-            <div className="sidebar-card">
+            <CardFrame variant="parchment" padding="sm">
               <p className="sidebar-card__heading">
-                <Trophy size={13} style={{ display: 'inline', marginRight: '0.4rem' }} />
+                <Trophy size={13} className="sidebar-card__icon" />
                 Prize Pool
               </p>
               <p className="sidebar-card__value">{event.prizePool}</p>
@@ -162,18 +198,18 @@ export function EventDetailsContent({ event, relatedEvents }: EventDetailsConten
                 Official cash/goodie pool will be updated once confirmed in{' '}
                 <code>src/data/events.ts</code>.
               </p>
-            </div>
+            </CardFrame>
 
-            <div className="sidebar-card">
+            <CardFrame variant="parchment" padding="sm">
               <p className="sidebar-card__heading">
-                <UserCheck size={13} style={{ display: 'inline', marginRight: '0.4rem' }} />
+                <UserCheck size={13} className="sidebar-card__icon" />
                 Event Contact / SPOC
               </p>
               <p className="sidebar-card__value">{event.spoc}</p>
               <p className="sidebar-card__sub">
                 Add verified student coordinator name, phone, or email before launch.
               </p>
-            </div>
+            </CardFrame>
           </aside>
         </div>
       </section>
@@ -181,7 +217,7 @@ export function EventDetailsContent({ event, relatedEvents }: EventDetailsConten
       {relatedEvents.length > 0 && (
         <section className="event-detail__related surface-dark" aria-label="Explore other events">
           <div className="grain-overlay" aria-hidden="true" />
-          <div className="container" style={{ position: 'relative', zIndex: 1 }}>
+          <div className="container surface-content">
             <SectionHeading
               eyebrow="Keep Playing"
               title="Explore Other Flagship Tables"

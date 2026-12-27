@@ -123,13 +123,29 @@ ol {
 .surface-dark {
   position: relative;
   background-color: var(--color-charcoal);
+  background-image:
+    radial-gradient(circle at 50% 0%, rgba(111, 23, 27, 0.24) 0%, transparent 56%),
+    radial-gradient(circle at 88% 82%, rgba(198, 165, 106, 0.055) 0%, transparent 48%),
+    repeating-linear-gradient(
+      45deg,
+      var(--felt-line) 0px,
+      var(--felt-line) 1px,
+      transparent 1px,
+      transparent 28px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      var(--felt-line) 0px,
+      var(--felt-line) 1px,
+      transparent 1px,
+      transparent 28px
+    );
   color: var(--color-parchment);
 }
 
 .surface-oxblood {
   position: relative;
-  background:
-    radial-gradient(circle at 75% 22%, rgba(111, 23, 27, 0.72) 0%, rgba(69, 6, 9, 0.92) 48%, rgba(23, 19, 19, 1) 100%);
+  background: var(--surface-velvet);
   color: var(--color-parchment);
 }
 
@@ -137,12 +153,24 @@ ol {
   position: relative;
   background-color: var(--color-parchment);
   background-image:
-    radial-gradient(circle at 12% 18%, rgba(255, 252, 244, 0.55) 0%, transparent 46%),
-    radial-gradient(circle at 88% 82%, rgba(198, 165, 106, 0.16) 0%, transparent 48%),
-    linear-gradient(to right, rgba(69, 6, 9, 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(69, 6, 9, 0.03) 1px, transparent 1px);
-  background-size: auto, auto, 48px 48px, 48px 48px;
+    radial-gradient(circle at 12% 16%, rgba(255, 252, 244, 0.72) 0%, transparent 48%),
+    radial-gradient(circle at 88% 84%, rgba(198, 165, 106, 0.2) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 50%, transparent 58%, rgba(69, 6, 9, 0.055) 100%),
+    linear-gradient(to right, rgba(69, 6, 9, 0.032) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(69, 6, 9, 0.032) 1px, transparent 1px);
+  background-size: auto, auto, auto, 48px 48px, 48px 48px;
   color: var(--ink-primary);
+}
+
+/* Stacking Helper for Section Content Above Textures */
+.surface-content {
+  position: relative;
+  z-index: 1;
+}
+
+/* Crisp Numeric Alignment for Stats, Ranks & Timelines */
+.tabular-nums {
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 /* Tactile Paper / Velvet Film Grain Overlay */
@@ -150,15 +178,31 @@ ol {
   pointer-events: none;
   position: absolute;
   inset: 0;
-  opacity: 0.045;
+  opacity: 0.05;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   mix-blend-mode: overlay;
   z-index: 0;
 }
 
 .surface-parchment .grain-overlay {
-  opacity: 0.055;
+  opacity: 0.068;
   mix-blend-mode: multiply;
+}
+
+/* Inline Code Tag Styling */
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.9em;
+  padding: 0.08em 0.34em;
+  border-radius: var(--radius-xs);
+  background: rgba(198, 165, 106, 0.14);
+  border: 1px solid rgba(198, 165, 106, 0.24);
+}
+
+.surface-parchment code {
+  background: rgba(69, 6, 9, 0.07);
+  border-color: rgba(69, 6, 9, 0.14);
+  color: var(--color-oxblood);
 }
 
 /* Ornamental Dividers */
