@@ -1,0 +1,212 @@
+.card-frame {
+  position: relative;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--gold-line);
+  transition:
+    transform var(--transition-base),
+    border-color var(--transition-base),
+    box-shadow var(--transition-base);
+}
+
+/* Surface variants */
+.card-frame--dark {
+  background:
+    radial-gradient(circle at 82% 12%, rgba(111, 23, 27, 0.24) 0%, transparent 54%),
+    repeating-linear-gradient(
+      45deg,
+      rgba(198, 165, 106, 0.022) 0px,
+      rgba(198, 165, 106, 0.022) 1px,
+      transparent 1px,
+      transparent 16px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      rgba(198, 165, 106, 0.022) 0px,
+      rgba(198, 165, 106, 0.022) 1px,
+      transparent 1px,
+      transparent 16px
+    ),
+    linear-gradient(168deg, var(--color-charcoal-elevated) 0%, var(--color-charcoal) 100%);
+  color: var(--color-parchment);
+  box-shadow: var(--shadow-soft);
+}
+
+.card-frame--oxblood {
+  background:
+    radial-gradient(circle at 22% 16%, rgba(138, 32, 38, 0.45) 0%, transparent 56%),
+    linear-gradient(
+      155deg,
+      var(--color-wine) 0%,
+      var(--color-oxblood) 54%,
+      var(--color-oxblood-deep) 100%
+    );
+  border-color: var(--gold-line-strong);
+  color: var(--color-parchment);
+  box-shadow: var(--shadow-card);
+}
+
+.card-frame--parchment {
+  background:
+    radial-gradient(circle at 14% 16%, rgba(255, 252, 244, 0.7) 0%, transparent 52%),
+    radial-gradient(circle at 88% 86%, rgba(198, 165, 106, 0.16) 0%, transparent 50%),
+    linear-gradient(
+      160deg,
+      var(--color-parchment-light) 0%,
+      var(--color-parchment) 62%,
+      var(--color-parchment-deep) 100%
+    );
+  border-color: var(--ink-line-strong);
+  color: var(--ink-primary);
+  box-shadow: var(--shadow-parchment);
+}
+
+/* Subtle recessed inner hairline rule */
+.card-frame__inner-rule {
+  position: absolute;
+  inset: 7px;
+  border-radius: calc(var(--radius-md) - 5px);
+  border: 1px solid rgba(198, 165, 106, 0.22);
+  pointer-events: none;
+  z-index: 1;
+  transition: border-color var(--transition-base);
+}
+
+.card-frame--parchment .card-frame__inner-rule {
+  border-color: rgba(155, 122, 66, 0.44);
+}
+
+/* Diagonal foil sheen sweep on hover */
+.card-frame__sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  overflow: hidden;
+}
+
+.card-frame__sheen::before {
+  content: '';
+  position: absolute;
+  top: -20%;
+  left: -75%;
+  width: 55%;
+  height: 140%;
+  transform: skewX(-22deg) translateX(0);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(223, 196, 143, 0.12) 50%,
+    transparent 100%
+  );
+  transition: transform 760ms var(--ease-luxury);
+}
+
+.card-frame--parchment .card-frame__sheen::before {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 252, 244, 0.36) 50%,
+    transparent 100%
+  );
+}
+
+/* Corner filigree positioning */
+.card-frame__corner {
+  position: absolute;
+  z-index: 2;
+  opacity: 0.46;
+}
+
+.card-frame__corner--tl {
+  top: 10px;
+  left: 10px;
+}
+
+.card-frame__corner--tr {
+  top: 10px;
+  right: 10px;
+}
+
+.card-frame__corner--bl {
+  bottom: 10px;
+  left: 10px;
+}
+
+.card-frame__corner--br {
+  bottom: 10px;
+  right: 10px;
+}
+
+/* Content layer & responsive padding scale */
+.card-frame__content {
+  position: relative;
+  z-index: 3;
+}
+
+.card-frame--pad-none .card-frame__content {
+  padding: 0;
+}
+
+.card-frame--pad-sm .card-frame__content {
+  padding: clamp(1rem, 2.2vw, 1.35rem);
+}
+
+.card-frame--pad-md .card-frame__content {
+  padding: clamp(1.35rem, 3vw, 1.95rem);
+}
+
+.card-frame--pad-lg .card-frame__content {
+  padding: clamp(1.75rem, 4vw, 2.75rem);
+}
+
+/* Interactive hover polish */
+.card-frame--interactive:hover,
+.card-frame--interactive:focus-within {
+  transform: translateY(-5px);
+  border-color: var(--color-gold-bright);
+  box-shadow: var(--shadow-gold);
+}
+
+.card-frame--parchment.card-frame--interactive:hover,
+.card-frame--parchment.card-frame--interactive:focus-within {
+  border-color: var(--color-gold-deep);
+  box-shadow: 0 22px 42px rgba(23, 19, 19, 0.18);
+}
+
+.card-frame--interactive:hover .card-frame__inner-rule,
+.card-frame--interactive:focus-within .card-frame__inner-rule {
+  border-color: rgba(223, 196, 143, 0.45);
+}
+
+.card-frame--parchment.card-frame--interactive:hover .card-frame__inner-rule,
+.card-frame--parchment.card-frame--interactive:focus-within .card-frame__inner-rule {
+  border-color: rgba(111, 23, 27, 0.36);
+}
+
+.card-frame--interactive:hover .card-frame__corner,
+.card-frame--interactive:focus-within .card-frame__corner {
+  opacity: 0.9;
+}
+
+.card-frame--interactive:hover .card-frame__sheen::before {
+  transform: skewX(-22deg) translateX(340%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-frame,
+  .card-frame__inner-rule,
+  .card-frame__sheen::before,
+  .card-frame__corner {
+    transition: none;
+  }
+
+  .card-frame--interactive:hover,
+  .card-frame--interactive:focus-within {
+    transform: none;
+  }
+
+  .card-frame__sheen {
+    display: none;
+  }
+}

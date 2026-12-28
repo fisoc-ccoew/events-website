@@ -38,7 +38,7 @@ Visual elements include:
 
 - React + Vite
 - TypeScript
-- Tailwind CSS
+- Modular CSS & Design Tokens (`src/styles/theme.css`)
 - Motion for React
 - React Router
 - Lucide React

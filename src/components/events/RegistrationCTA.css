@@ -1,0 +1,60 @@
+.reg-cta {
+  position: relative;
+  padding: 1.85rem 1.75rem 1.75rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--gold-line-strong);
+  background: var(--surface-velvet-card);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+.reg-cta::before {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  border-radius: calc(var(--radius-md) - 5px);
+  border: 1px solid rgba(198, 165, 106, 0.2);
+  pointer-events: none;
+}
+
+.reg-cta__eyebrow,
+.reg-cta__title,
+.reg-cta__note,
+.reg-cta__feedback {
+  position: relative;
+  z-index: 1;
+}
+
+.reg-cta__eyebrow {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-gold);
+  margin-bottom: 0.55rem;
+}
+
+.reg-cta__title {
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  color: var(--color-parchment);
+  margin-bottom: 0.6rem;
+}
+
+.reg-cta__note {
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  color: var(--parchment-muted);
+  margin-bottom: 1.25rem;
+}
+
+.reg-cta__feedback {
+  margin-top: 0.9rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: var(--radius-xs);
+  border: 1px dashed var(--gold-line-strong);
+  background: rgba(198, 165, 106, 0.08);
+  font-size: var(--text-xs);
+  line-height: 1.55;
+  color: var(--color-gold-bright);
+}
