@@ -1,6 +1,6 @@
 import { motion } from 'motion/react';
 import { BookOpen, Compass, Landmark, TrendingUp } from 'lucide-react';
-import { CLUB_INFO } from '../../data/events';
+import { CLUB_INFO, EVENTS } from '../../data/events';
 import { useScrollReveal } from '../../hooks/useScrollReveal';
 import { LUXURY_EASE, revealItem, staggerContainer, VIEWPORT_ONCE } from '../../lib/motion';
 import { CardFrame } from '../ui/CardFrame';
@@ -11,30 +11,32 @@ import './About.css';
 const WHAT_WE_DO = [
   {
     title: 'Market Simulations',
-    desc: 'Hands-on trading floors and risk games designed to build sharp instinct under shifting conditions.',
+    desc: 'Resource trading floors and auction rounds that test valuation, timing, and composure.',
     Icon: TrendingUp,
   },
   {
-    title: 'Case & Strategy',
-    desc: 'Structured problem-solving rounds blending corporate finance, valuation, and boardroom storytelling.',
+    title: 'Strategy & Games',
+    desc: 'Capital-allocation challenges and interactive formats from Monopoly to tabletop rounds.',
     Icon: Compass,
   },
   {
-    title: 'Policy & Economics',
-    desc: 'Debates, macroeconomic conclaves, and real-world policy discussions on current financial affairs.',
+    title: 'Policy & Literacy',
+    desc: 'Debates and awareness sessions on budgeting, markets, and finance/economics careers.',
     Icon: Landmark,
   },
   {
-    title: 'Literacy & Workshops',
-    desc: 'Peer-led sessions, guest talks, and starter guides making financial concepts accessible to every student.',
+    title: 'Workshops & Research',
+    desc: 'Hands-on technical tracks, newsletters, and guides linking engineering with DeFi.',
     Icon: BookOpen,
   },
 ];
 
+const TOTAL_PARTICIPANTS = 0;
+
 const HIGHLIGHTS = [
-  { value: '06', label: 'Flagship Event Slots (Sample)' },
-  { value: 'TBA', label: 'Total Participants (Update)' },
-  { value: 'TBA', label: 'Partner & Sponsor Count (Update)' },
+  { value: String(EVENTS.length).padStart(2, '0'), label: 'Flagship Lineup Slots' },
+  { value: String(TOTAL_PARTICIPANTS), label: 'Total Participants' },
+  { value: 'The Code Club', label: 'FinCode Hackathon Partner' },
 ];
 
 export function About() {
@@ -53,25 +55,22 @@ export function About() {
               suit="club"
             />
             <p className="about__lead">
-              {CLUB_INFO.shortName} is the Finance and Economics Club of {CLUB_INFO.college} — a
-              student-run community built for analytical thinkers, strategists, and aspiring
-              decision-makers.
+              FiSOC is the Finance and Economics Club of MKSSS&apos;s Cummins College of Engineering
+              for Women, Pune — a student-led community for sharing ideas around money as a life
+              skill, personal finance, and budgeting.
             </p>
             <p className="about__body">
-              Placeholder Club Overview: Replace this paragraph with the club&apos;s official
-              history, founding year, and signature annual initiatives. Keep the tone sharp,
-              welcoming, and reflective of how FiSOC brings finance, economics, and practical
-              strategy alive on campus.
+              Members explore finance and economics careers, internships, and how decentralized
+              finance intersects with engineering — complementing CCOEW&apos;s mission to advance
+              financial independence among women.
             </p>
             <p className="about__body">
-              From first-time explorers learning how markets move to seasoned competitors testing
-              their composure at the final table, FiSOC turns textbook theory into high-energy
-              experiences worth remembering.
+              Each edition pairs structured learning with high-pressure decision tables so students
+              build practical judgment rather than memorizing theory.
             </p>
             <div className="about__notice">
-              <span className="placeholder-tag">Editable Copy</span>
               <span className="about__notice-text">
-                Update club copy &amp; official figures in src/components/home/About.tsx
+                Founder: Snigdha Srivastava · Faculty Coordinator: Prof. Parag Chaware
               </span>
             </div>
           </div>
@@ -91,9 +90,8 @@ export function About() {
                 </div>
                 <h3 className="about-bond__title">Demystify Finance Through Practice</h3>
                 <p className="about-bond__text">
-                  Placeholder Mission Statement: Cultivate practical financial literacy, economic
-                  awareness, and disciplined risk-taking through engaging competitions, simulations,
-                  and collaborative learning.
+                  Build disciplined budgeting, market awareness, and collaborative problem-solving
+                  through seminars, debates, and simulations.
                 </p>
               </CardFrame>
             </motion.div>
@@ -106,9 +104,8 @@ export function About() {
                 </div>
                 <h3 className="about-bond__title">Shape Confident Women Leaders in Finance</h3>
                 <p className="about-bond__text">
-                  Placeholder Vision Statement: Build a lasting platform at CCOEW Pune that
-                  prepares students to lead in markets, consulting, economics, and entrepreneurship
-                  with clarity and integrity.
+                  Equip CCOEW engineers to navigate markets, economics, and emerging financial
+                  systems with clarity and integrity.
                 </p>
               </CardFrame>
             </motion.div>
