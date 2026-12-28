@@ -18,12 +18,12 @@ export const CLUB_INFO = {
   fullName: 'Finance and Economics Club',
   college: 'Cummins College of Engineering for Women, Pune',
   editionLabel: 'Annual Flagship Events Edition — Placeholder',
-  contactEmail: 'contact-email-placeholder@example.edu',
-  contactPhone: 'Phone number TBA (replace before launch)',
-  officeLocation: 'Campus venue / club room TBA, CCOEW Pune',
-  instagramUrl: '',
-  linkedinUrl: '',
-  websiteUrl: '',
+  contactEmail: 'fisoc@cumminscollege.in',
+  contactPhone: 'TBA',
+  officeLocation: 'CCOEW Pune',
+  instagramUrl: 'https://www.instagram.com/fisoc_ccew/',
+  linkedinUrl: 'https://www.linkedin.com/company/finance-and-economics-club/',
+  websiteUrl: 'https://fisoc.vercel.app/',
 } as const;
 
 export interface GalleryPlaceholderItem {
