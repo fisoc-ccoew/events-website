@@ -1,5 +1,5 @@
 
-import { useState } from 'react';
+
 import type { MouseEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowUpRight, Globe, Mail, MapPin, Phone } from 'lucide-react';
@@ -57,7 +57,6 @@ export function Footer() {
   const location = useLocation();
   const navigate = useNavigate();
   const { triggerEventsTransition } = useEventsTransition();
-  const [notice, setNotice] = useState<string | null>(null);
 
   const goToSection = (sectionId: string) => {
     if (location.pathname === '/') {
@@ -75,11 +74,7 @@ export function Footer() {
     triggerEventsTransition();
   };
 
-  const handlePlaceholderSocial = (platform: string) => {
-    setNotice(
-      `${platform} link placeholder — add the official URL in src/data/events.ts.`
-    );
-  };
+
 
   return (
     <footer id="contact" className="footer">
