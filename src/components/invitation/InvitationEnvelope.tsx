@@ -6,20 +6,29 @@ import { CornerFiligree, GuillocheRing, LedgerDivider } from '../ui/CasinoMotifs
 import { SuitGlyph } from '../ui/SuitGlyph';
 import './InvitationEnvelope.css';
 
-export type InvitationStage = 'sealed' | 'breaking' | 'opening' | 'revealed' | 'accepted';
+export type InvitationStage =
+  | 'sealed'
+  | 'breaking'
+  | 'opening'
+  | 'revealed'
+  | 'accepting'
+  | 'skipping'
+  | 'accepted';
 
 export interface InvitationEnvelopeProps {
   /** Whether the invitation overlay is visible. */
   isOpen?: boolean;
+  /** Automatically play the cinematic exit and dismiss after accepting. */
+  autoDismissOnAccept?: boolean;
   /** Isolated callback invoked when the visitor clicks "ACCEPT INVITATION". */
   onAccept?: () => void;
   /** Callback invoked when the visitor skips the intro (button or Escape key). */
   onSkip?: () => void;
-  /** Callback invoked when the visitor dismisses the overlay after accepting or skipping. */
+  /** Callback invoked after the exit transition finishes (or fail-safe fires). */
   onDismiss?: () => void;
-  /** Show a subtle replay action inside the accepted completion state for testing. */
+  /** Show a subtle replay action when autoDismissOnAccept is false. */
   showReplay?: boolean;
-  /** Optional custom button label inside the accepted completion state. */
+  /** Optional custom button label when autoDismissOnAccept is false. */
   dismissLabel?: string;
 }
 
@@ -230,6 +239,7 @@ function FiSOCWaxSeal({
 
 export function InvitationEnvelope({
   isOpen = true,
+  autoDismissOnAccept = true,
   onAccept,
   onSkip,
   onDismiss,
@@ -255,11 +265,26 @@ export function InvitationEnvelope({
   const dismissBtnRef = useRef<HTMLButtonElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
   const timersRef = useRef<number[]>([]);
+  const dismissedRef = useRef(false);
 
   const clearTimers = useCallback(() => {
     timersRef.current.forEach((id) => window.clearTimeout(id));
     timersRef.current = [];
   }, []);
+
+  const triggerDismissOnce = useCallback(() => {
+    if (dismissedRef.current) return;
+    dismissedRef.current = true;
+    clearTimers();
+    onDismiss?.();
+  }, [clearTimers, onDismiss]);
+
+  // Reset dismiss guard when reopened.
+  useEffect(() => {
+    if (isOpen) {
+      dismissedRef.current = false;
+    }
+  }, [isOpen]);
 
   // Track user's reduced-motion preference dynamically.
   useEffect(() => {
@@ -280,9 +305,11 @@ export function InvitationEnvelope({
   // Cleanup timers on unmount.
   useEffect(() => clearTimers, [clearTimers]);
 
-  // Lock page scroll while overlay is open and restore on close/unmount.
+  // Lock page scroll while actively blocking, and unlock as soon as exiting/closed.
+  const isExiting = stage === 'accepting' || stage === 'skipping';
+
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen || isExiting) return;
 
     previousFocusRef.current =
       document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -297,15 +324,25 @@ export function InvitationEnvelope({
       document.documentElement.style.overflow = prevHtmlOverflow;
       previousFocusRef.current?.focus({ preventScroll: true });
     };
-  }, [isOpen]);
+  }, [isExiting, isOpen]);
 
   const handleSkip = useCallback(() => {
+    if (isExiting) return;
     clearTimers();
     if (stage !== 'accepted') {
       onSkip?.();
     }
-    onDismiss?.();
-  }, [clearTimers, onDismiss, onSkip, stage]);
+    setStage('skipping');
+    // Fail-safe ensures the overlay always clears even if animations fail.
+    timersRef.current.push(
+      window.setTimeout(
+        () => {
+          triggerDismissOnce();
+        },
+        prefersReducedMotion ? 180 : 380,
+      ),
+    );
+  }, [clearTimers, isExiting, onSkip, prefersReducedMotion, stage, triggerDismissOnce]);
 
   // Keyboard interactions: Escape to skip/dismiss, Tab trapped cleanly inside overlay.
   useEffect(() => {
@@ -389,20 +426,39 @@ export function InvitationEnvelope({
 
   const handleAcceptInvitation = useCallback(() => {
     if (stage !== 'revealed') return;
-    setStage('accepted');
+    clearTimers();
     onAccept?.();
-  }, [onAccept, stage]);
+
+    if (!autoDismissOnAccept) {
+      setStage('accepted');
+      return;
+    }
+
+    setStage('accepting');
+    // Fail-safe ensures the homepage always becomes interactive even if animations fail.
+    timersRef.current.push(
+      window.setTimeout(
+        () => {
+          triggerDismissOnce();
+        },
+        prefersReducedMotion ? 240 : 1180,
+      ),
+    );
+  }, [autoDismissOnAccept, clearTimers, onAccept, prefersReducedMotion, stage, triggerDismissOnce]);
 
   const handleReplay = useCallback(() => {
     clearTimers();
+    dismissedRef.current = false;
     setStage('sealed');
     setEntranceKey((k) => k + 1);
   }, [clearTimers]);
 
   const isSealed = stage === 'sealed';
-  const isFlapOpen = stage === 'opening' || stage === 'revealed' || stage === 'accepted';
+  const isAccepting = stage === 'accepting';
+  const isFlapOpen =
+    stage === 'opening' || stage === 'revealed' || stage === 'accepted' || isAccepting;
   const isCardEmerging = stage === 'opening';
-  const isCardRevealed = stage === 'revealed' || stage === 'accepted';
+  const isCardRevealed = stage === 'revealed' || stage === 'accepted' || isAccepting;
 
   const statusAnnouncement =
     stage === 'sealed'
@@ -411,7 +467,9 @@ export function InvitationEnvelope({
         ? 'Opening your FiSOC invitation.'
         : stage === 'revealed'
           ? 'Invitation revealed: The tables are set. The house awaits. Welcome to the FiSOC Arena.'
-          : 'Invitation accepted. Your seat at the FiSOC Arena is reserved.';
+          : stage === 'accepting' || stage === 'accepted'
+            ? 'Invitation accepted. Entering the FiSOC Arena.'
+            : 'Skipping invitation intro.';
 
   return (
     <MotionConfig reducedMotion="user">
@@ -419,15 +477,27 @@ export function InvitationEnvelope({
         {isOpen && (
           <motion.div
             ref={overlayRef}
-            className="fi-inv"
+            className={`fi-inv ${isExiting ? 'is-exiting' : ''}`}
             role="dialog"
-            aria-modal="true"
+            aria-modal={!isExiting}
             aria-labelledby="fi-inv-title"
             data-stage={stage}
             initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
+            animate={{
+              opacity: isExiting ? 0 : 1,
+            }}
             exit={{ opacity: 0 }}
-            transition={{ duration: prefersReducedMotion ? 0.18 : 0.68, ease: LUXURY_EASE }}
+            transition={{
+              duration: prefersReducedMotion
+                ? 0.2
+                : stage === 'accepting'
+                  ? 0.88
+                  : stage === 'skipping'
+                    ? 0.32
+                    : 0.68,
+              delay: stage === 'accepting' && !prefersReducedMotion ? 0.22 : 0,
+              ease: LUXURY_EASE,
+            }}
           >
             {/* Screen-reader live region for stage updates */}
             <span className="sr-only" aria-live="polite">
@@ -439,6 +509,24 @@ export function InvitationEnvelope({
             <div className="fi-inv__lattice" aria-hidden="true" />
             <div className="fi-inv__spotlight" aria-hidden="true" />
             <div className="fi-inv__grain" aria-hidden="true" />
+
+            {/* Soft spreading antique-gold light veil during acceptance transition */}
+            {isAccepting && !prefersReducedMotion && (
+              <motion.div
+                className="fi-inv__gold-wash"
+                aria-hidden="true"
+                initial={{ opacity: 0, scale: 0.58 }}
+                animate={{
+                  opacity: [0, 0.52, 0],
+                  scale: [0.58, 1.15, 1.42],
+                }}
+                transition={{
+                  duration: 1.02,
+                  times: [0, 0.42, 1],
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+              />
+            )}
 
             {/* Subtle rotating guilloche rosette behind the envelope */}
             <div className="fi-inv__rosette" aria-hidden="true">
@@ -564,16 +652,22 @@ export function InvitationEnvelope({
                           scale: [0.93, 1.01, 1, 1],
                         }
                       : {
-                          opacity: 1,
+                          opacity: isAccepting ? 0 : 1,
                           x: '0vw',
-                          y: isCardRevealed ? 102 : isCardEmerging ? 48 : 0,
+                          y: isAccepting
+                            ? 118
+                            : isCardRevealed
+                              ? 102
+                              : isCardEmerging
+                                ? 48
+                                : 0,
                           rotate: 0,
-                          scale: 1,
+                          scale: isAccepting ? 0.985 : 1,
                         }
                 }
                 transition={
                   prefersReducedMotion
-                    ? { duration: 0.22, ease: LUXURY_EASE }
+                    ? { duration: 0.2, ease: LUXURY_EASE }
                     : stage === 'sealed'
                       ? {
                           duration: 1.18,
@@ -582,7 +676,7 @@ export function InvitationEnvelope({
                           ease: [0.16, 1, 0.3, 1],
                         }
                       : {
-                          duration: 0.72,
+                          duration: isAccepting ? 0.72 : 0.72,
                           ease: LUXURY_EASE,
                         }
                 }
@@ -639,26 +733,38 @@ export function InvitationEnvelope({
                     aria-hidden={!isCardRevealed}
                     initial={false}
                     animate={
-                      isCardRevealed
+                      isAccepting
                         ? {
-                            y: '-46%',
-                            scale: 1.03,
-                            opacity: 1,
+                            y: '-53%',
+                            scale: 1.05,
+                            opacity: 0,
                           }
-                        : isCardEmerging
+                        : isCardRevealed
                           ? {
-                              y: '-38%',
-                              scale: 0.97,
+                              y: '-46%',
+                              scale: 1.03,
                               opacity: 1,
                             }
-                          : {
-                              y: '4%',
-                              scale: 0.94,
-                              opacity: 0.98,
-                            }
+                          : isCardEmerging
+                            ? {
+                                y: '-38%',
+                                scale: 0.97,
+                                opacity: 1,
+                              }
+                            : {
+                                y: '4%',
+                                scale: 0.94,
+                                opacity: 0.98,
+                              }
                     }
                     transition={{
-                      duration: prefersReducedMotion ? 0.2 : isCardRevealed ? 0.78 : 0.72,
+                      duration: prefersReducedMotion
+                        ? 0.18
+                        : isAccepting
+                          ? 0.58
+                          : isCardRevealed
+                            ? 0.78
+                            : 0.72,
                       delay: isCardEmerging ? 0.28 : 0,
                       ease: LUXURY_EASE,
                     }}
@@ -741,7 +847,7 @@ export function InvitationEnvelope({
                           <LedgerDivider suit="spade" tone="oxblood" compact className="fi-inv__card-divider" />
 
                           <p className="fi-inv__accepted-note">
-                            Homepage entry transition will be connected in the next phase.
+                            Welcome to the FiSOC Arena.
                           </p>
 
                           <div className="fi-inv__accepted-actions">
@@ -751,7 +857,7 @@ export function InvitationEnvelope({
                               className="fi-inv__accept-btn"
                               onClick={(e) => {
                                 e.stopPropagation();
-                                onDismiss?.();
+                                triggerDismissOnce();
                               }}
                             >
                               <span>{dismissLabel}</span>

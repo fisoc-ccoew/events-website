@@ -19,6 +19,27 @@
   isolation: isolate;
 }
 
+.fi-inv.is-exiting {
+  pointer-events: none;
+}
+
+/* Soft antique-gold light veil spreading outward on acceptance */
+.fi-inv__gold-wash {
+  position: fixed;
+  inset: -20%;
+  z-index: 30;
+  pointer-events: none;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 50% 48%,
+    rgba(248, 241, 228, 0.56) 0%,
+    rgba(223, 196, 143, 0.36) 28%,
+    rgba(198, 165, 106, 0.14) 56%,
+    transparent 76%
+  );
+  filter: blur(28px);
+}
+
 /* -------------------------------------------------------------------------- */
 /* Atmospheric Background Layers                                              */
 /* -------------------------------------------------------------------------- */
