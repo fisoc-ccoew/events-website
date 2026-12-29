@@ -494,7 +494,7 @@ export function InvitationEnvelope({
                   ? 0.88
                   : stage === 'skipping'
                     ? 0.32
-                    : 0.68,
+                    : 0.28,
               delay: stage === 'accepting' && !prefersReducedMotion ? 0.22 : 0,
               ease: LUXURY_EASE,
             }}
@@ -569,14 +569,14 @@ export function InvitationEnvelope({
               <CornerFiligree position="br" size={34} tone="gold" className="fi-inv__frame-corner fi-inv__frame-corner--br" />
             </div>
 
-            {/* Top utility bar — gently appears as the card slides in */}
+            {/* Top utility bar — gently appears over the empty table before the slide */}
             <motion.header
               className="fi-inv__topbar"
               initial={{ opacity: 0, y: prefersReducedMotion ? 0 : -8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{
-                duration: prefersReducedMotion ? 0.2 : 0.62,
-                delay: prefersReducedMotion ? 0 : 0.85,
+                duration: prefersReducedMotion ? 0.2 : 0.52,
+                delay: prefersReducedMotion ? 0 : 0.25,
                 ease: LUXURY_EASE,
               }}
             >
@@ -600,7 +600,7 @@ export function InvitationEnvelope({
 
             {/* Center theatrical stage */}
             <div className="fi-inv__content" key={entranceKey}>
-              {/* Pre-open editorial heading — reveals after the card-swipe settles */}
+              {/* Pre-open editorial heading — reveals after the envelope settles */}
               <motion.div
                 className="fi-inv__intro"
                 initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 16 }}
@@ -609,8 +609,8 @@ export function InvitationEnvelope({
                   y: isSealed ? 0 : -14,
                 }}
                 transition={{
-                  duration: prefersReducedMotion ? 0.2 : isSealed ? 0.78 : 0.38,
-                  delay: prefersReducedMotion ? 0 : isSealed ? 1.12 : 0,
+                  duration: prefersReducedMotion ? 0.2 : isSealed ? 0.9 : 0.38,
+                  delay: prefersReducedMotion ? 0 : isSealed ? 3.25 : 0,
                   ease: LUXURY_EASE,
                 }}
                 aria-hidden={!isSealed}
@@ -626,18 +626,18 @@ export function InvitationEnvelope({
                 </h1>
               </motion.div>
 
-              {/* 3D Interactive Envelope Stage — slides in like a dealt card */}
+              {/* 3D Interactive Envelope Stage — slides from far off-screen across the table */}
               <motion.div
                 className="fi-inv__stage"
                 initial={
                   prefersReducedMotion
                     ? { opacity: 0 }
                     : {
-                        opacity: 0,
-                        x: '-58vw',
-                        y: '12vh',
-                        rotate: -15,
-                        scale: 0.93,
+                        opacity: 1,
+                        x: '-115vw',
+                        y: '7vh',
+                        rotate: -17,
+                        scale: 0.9,
                       }
                 }
                 animate={
@@ -645,11 +645,11 @@ export function InvitationEnvelope({
                     ? { opacity: 1, x: 0, y: 0, rotate: 0, scale: 1 }
                     : stage === 'sealed'
                       ? {
-                          opacity: [0, 1, 1, 1],
-                          x: ['-58vw', '1.8vw', '-0.3vw', '0vw'],
-                          y: ['12vh', '-1.2vh', '0.2vh', '0vh'],
-                          rotate: [-15, 2.2, -1.6, -1.1],
-                          scale: [0.93, 1.01, 1, 1],
+                          opacity: 1,
+                          x: ['-115vw', '1.8vw', '-0.3vw', '0vw'],
+                          y: ['7vh', '-0.7vh', '0.12vh', '0vh'],
+                          rotate: [-17, 1.8, -1.4, -1.1],
+                          scale: [0.9, 1.01, 1, 1],
                         }
                       : {
                           opacity: isAccepting ? 0 : 1,
@@ -670,10 +670,10 @@ export function InvitationEnvelope({
                     ? { duration: 0.2, ease: LUXURY_EASE }
                     : stage === 'sealed'
                       ? {
-                          duration: 1.18,
-                          delay: 0.14,
-                          times: [0, 0.62, 0.86, 1],
-                          ease: [0.16, 1, 0.3, 1],
+                          duration: 2.8,
+                          delay: 0.65,
+                          times: [0, 0.68, 0.88, 1],
+                          ease: [0.25, 0.85, 0.32, 1],
                         }
                       : {
                           duration: isAccepting ? 0.72 : 0.72,
@@ -684,22 +684,22 @@ export function InvitationEnvelope({
                 {/* Warm candlelight glow under the envelope */}
                 <div className="fi-inv__envelope-glow" aria-hidden="true" />
 
-                {/* Subtle trailing light swipe right behind the dealt envelope */}
+                {/* Subtle trailing light swipe right behind the slid envelope */}
                 {!prefersReducedMotion && isSealed && (
                   <motion.div
                     className="fi-inv__swipe-trail"
                     aria-hidden="true"
-                    initial={{ opacity: 0, x: '-22%', scaleX: 1.25 }}
+                    initial={{ opacity: 0, x: '-26%', scaleX: 1.35 }}
                     animate={{
-                      opacity: [0, 0.55, 0],
-                      x: ['-22%', '6%', '18%'],
-                      scaleX: [1.35, 0.9, 0.65],
+                      opacity: [0, 0.5, 0],
+                      x: ['-26%', '6%', '22%'],
+                      scaleX: [1.45, 0.95, 0.6],
                     }}
                     transition={{
-                      duration: 1.05,
-                      delay: 0.18,
-                      times: [0, 0.45, 1],
-                      ease: [0.16, 1, 0.3, 1],
+                      duration: 2.45,
+                      delay: 0.72,
+                      times: [0, 0.48, 1],
+                      ease: [0.25, 0.85, 0.32, 1],
                     }}
                   />
                 )}
@@ -978,8 +978,8 @@ export function InvitationEnvelope({
                   y: isSealed ? 0 : 12,
                 }}
                 transition={{
-                  duration: prefersReducedMotion ? 0.2 : isSealed ? 0.68 : 0.28,
-                  delay: prefersReducedMotion ? 0 : isSealed ? 1.42 : 0,
+                  duration: prefersReducedMotion ? 0.2 : isSealed ? 0.8 : 0.28,
+                  delay: prefersReducedMotion ? 0 : isSealed ? 3.65 : 0,
                   ease: LUXURY_EASE,
                 }}
                 aria-hidden={!isSealed}

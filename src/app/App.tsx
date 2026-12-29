@@ -39,6 +39,7 @@ export function App() {
   const startHomepageReveal = useCallback(() => {
     persistInvitationDismissed();
     setIsRevealing(true);
+    window.dispatchEvent(new CustomEvent('fisoc:arena-enter'));
     if (revealTimerRef.current !== null) {
       window.clearTimeout(revealTimerRef.current);
     }

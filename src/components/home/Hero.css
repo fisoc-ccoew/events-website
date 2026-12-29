@@ -1,117 +1,233 @@
+/* ==========================================================================
+   FiSOC Casino Arena Hero — Salon Backdrop + Original Two-Card Tableau
+   ========================================================================== */
+
 .hero {
   position: relative;
   min-height: 100svh;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding-top: calc(var(--nav-height) + clamp(2.5rem, 6vw, 4.5rem));
+  padding-top: calc(var(--nav-height) + clamp(2rem, 5vw, 3.5rem));
   overflow: hidden;
-  background: var(--surface-velvet);
+  background-color: #0e0a0a;
+  color: var(--color-parchment);
+  isolation: isolate;
 }
 
-/* Engraved ledger background lines */
-.hero__backdrop-grid {
+/* -------------------------------------------------------------------------- */
+/* Salon Backdrop, Camera Rig & Atmospheric Lighting                          */
+/* -------------------------------------------------------------------------- */
+
+.hero__viewport {
   position: absolute;
   inset: 0;
+  z-index: 0;
+  overflow: hidden;
   pointer-events: none;
-  background-image:
-    linear-gradient(to right, rgba(198, 165, 106, 0.055) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(198, 165, 106, 0.055) 1px, transparent 1px);
-  background-size: 72px 72px;
-  mask-image: radial-gradient(circle at 60% 45%, rgba(0, 0, 0, 0.9) 0%, transparent 78%);
+  perspective: 1200px;
 }
 
-/* Subtle architectural circle halo behind card tableau */
-.hero__halo {
+.hero__camera {
   position: absolute;
-  top: 14%;
-  right: -4%;
-  width: min(680px, 72vw);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  border: 1px solid rgba(198, 165, 106, 0.14);
-  pointer-events: none;
-  box-shadow:
-    inset 0 0 0 42px rgba(198, 165, 106, 0.025),
-    inset 0 0 0 43px rgba(198, 165, 106, 0.09);
+  inset: 0;
+  will-change: transform;
 }
+
+.hero__bg-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 62% 58%;
+  display: block;
+  filter: saturate(0.94) contrast(1.04) brightness(0.84);
+}
+
+.hero__spotlight {
+  position: absolute;
+  inset: -16%;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse 46% 38% at 72% 24%,
+      rgba(248, 226, 178, 0.16) 0%,
+      rgba(198, 165, 106, 0.06) 40%,
+      transparent 72%
+    ),
+    radial-gradient(
+      ellipse 42% 32% at 64% 68%,
+      rgba(223, 196, 143, 0.09) 0%,
+      transparent 70%
+    );
+  mix-blend-mode: screen;
+  animation: hero-chandelier-drift 13s ease-in-out infinite;
+}
+
+.hero__motes {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.hero__mote {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(248, 241, 228, 0.92) 0%, rgba(198, 165, 106, 0.35) 60%, transparent 100%);
+  box-shadow: 0 0 8px rgba(223, 196, 143, 0.55);
+  opacity: 0;
+  animation: hero-dust-rise 12s ease-in-out infinite;
+}
+
+.hero__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      to bottom,
+      rgba(12, 9, 9, 0.8) 0%,
+      rgba(12, 9, 9, 0.28) 18%,
+      transparent 34%
+    ),
+    linear-gradient(
+      95deg,
+      rgba(11, 8, 8, 0.92) 0%,
+      rgba(14, 10, 10, 0.78) 34%,
+      rgba(18, 12, 12, 0.34) 60%,
+      rgba(10, 7, 7, 0.22) 100%
+    ),
+    linear-gradient(
+      to top,
+      var(--color-charcoal) 0%,
+      rgba(23, 19, 19, 0.72) 10%,
+      transparent 28%
+    );
+}
+
+.hero__grain {
+  z-index: 3;
+  opacity: 0.045;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Foreground Content Layout                                                  */
+/* -------------------------------------------------------------------------- */
 
 .hero__container {
   position: relative;
-  z-index: 2;
+  z-index: 4;
   flex: 1;
   display: grid;
   grid-template-columns: 1.15fr 0.85fr;
   align-items: center;
   gap: clamp(2.5rem, 5vw, 4.5rem);
-  padding-bottom: clamp(2.5rem, 5vw, 4rem);
+  padding-bottom: clamp(2rem, 4vw, 3.25rem);
 }
 
 .hero__content {
-  max-width: 640px;
+  max-width: 620px;
 }
 
 .hero__eyebrow {
-  margin-bottom: 1.25rem;
+  margin-bottom: 1.35rem;
+  color: var(--color-gold-bright);
+  letter-spacing: 0.26em;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.65);
 }
 
 .hero__headline {
   font-family: var(--font-display);
-  font-size: var(--text-hero);
+  font-size: clamp(2.9rem, 1.9rem + 4.4vw, 5.4rem);
   font-weight: 700;
-  line-height: 1.09;
-  letter-spacing: -0.02em;
-  color: var(--color-parchment);
+  line-height: 1.02;
+  letter-spacing: 0.015em;
+  color: var(--color-parchment-light);
+  text-shadow:
+    0 6px 32px rgba(0, 0, 0, 0.72),
+    0 2px 8px rgba(0, 0, 0, 0.55);
 }
 
 .hero__headline em {
   font-style: italic;
-  font-weight: 500;
-  color: var(--color-gold-bright);
+  font-weight: 600;
+  background: linear-gradient(
+    135deg,
+    #f6e5bf 0%,
+    var(--color-gold-bright) 42%,
+    var(--color-gold) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 4px 18px rgba(198, 165, 106, 0.28));
 }
 
 .hero__sub {
   margin-top: 1.5rem;
-  font-size: var(--text-lg);
-  color: var(--parchment-muted);
-  line-height: 1.7;
-  max-width: 52ch;
+  max-width: 44ch;
+  font-family: var(--font-editorial);
+  font-size: clamp(1.22rem, 1.05rem + 0.75vw, 1.62rem);
+  font-weight: 500;
+  line-height: 1.48;
+  letter-spacing: 0.01em;
+  color: rgba(248, 241, 228, 0.88);
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.75);
 }
 
 .hero__actions {
-  margin-top: 2.2rem;
+  margin-top: 2.35rem;
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.15rem;
+}
+
+.hero__cta {
+  letter-spacing: 0.16em;
+  padding-inline: 2.1rem;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 250, 236, 0.36),
+    inset 0 0 0 3px rgba(69, 6, 9, 0.16),
+    0 16px 40px rgba(0, 0, 0, 0.56),
+    0 0 28px rgba(198, 165, 106, 0.22);
+}
+
+.hero__cta-arrow {
+  transition: transform var(--transition-fast);
+}
+
+.hero__cta:hover .hero__cta-arrow {
+  transform: translateX(4px);
+}
+
+.hero__microcopy {
+  display: inline-flex;
   align-items: center;
-  gap: 1rem;
-}
-
-.hero__ledger {
-  margin-top: 2.75rem;
-  padding-top: 1.5rem;
-  border-top: 1px solid rgba(198, 165, 106, 0.24);
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1.25rem;
-}
-
-.hero__ledger-value {
-  font-family: var(--font-display);
-  font-size: clamp(1.3rem, 1.1rem + 0.7vw, 1.7rem);
-  font-weight: 700;
-  color: var(--color-gold-bright);
-  line-height: 1.1;
-}
-
-.hero__ledger-label {
-  margin-top: 0.3rem;
-  font-size: 0.7rem;
-  letter-spacing: 0.14em;
+  gap: 0.65rem;
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.24em;
   text-transform: uppercase;
-  color: var(--parchment-subtle);
+  color: rgba(223, 196, 143, 0.82);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.72);
 }
 
-/* Right-side Bespoke Casino Royale Composition */
+.hero__micro-pip {
+  width: 6px;
+  height: 6px;
+  transform: rotate(45deg);
+  background: var(--color-gold);
+  box-shadow: 0 0 10px rgba(223, 196, 143, 0.6);
+  flex-shrink: 0;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Preserved Right-Side Original Two-Card Casino Royale Composition           */
+/* -------------------------------------------------------------------------- */
+
 .hero__visual {
   position: relative;
   min-height: 460px;
@@ -127,7 +243,6 @@
   height: 440px;
 }
 
-/* Positioned 3D Card Slots (decoupled from float, tilt & flip layers) */
 .hero-card-slot {
   position: absolute;
   width: 245px;
@@ -147,7 +262,6 @@
   z-index: 3;
 }
 
-/* Dynamic soft contact shadows breathing beneath each card */
 .hero-card-shadow {
   position: absolute;
   inset: 8px 4px -10px 4px;
@@ -171,7 +285,6 @@
     hero-ace-shadow-flip 10.5s ease-in-out infinite;
 }
 
-/* Layer 1: Independent Floating Motion */
 .hero-card-float {
   position: relative;
   width: 100%;
@@ -187,7 +300,6 @@
   animation: hero-ace-float 7.4s ease-in-out infinite;
 }
 
-/* Layer 2: Mouse-Responsive Tilt & Depth Parallax */
 .hero-card-tilt {
   width: 100%;
   height: 100%;
@@ -210,7 +322,6 @@
     rotateY(calc(var(--tilt-x) * 10.5deg));
 }
 
-/* Layer 3: Front Ace 3D Vertical Flip Container (no opacity/filter/overflow here!) */
 .hero-card-flipper {
   position: relative;
   width: 100%;
@@ -220,7 +331,6 @@
   animation: hero-ace-flip 10.5s ease-in-out infinite;
 }
 
-/* Shared ornamental playing card base */
 .hero-card {
   position: relative;
   width: 100%;
@@ -255,7 +365,6 @@
     inset 0 1px 0 rgba(248, 232, 188, 0.22);
 }
 
-/* Two-sided physical Ace planes (front + bespoke vintage back + thin gilded edge) */
 .hero-card__plane {
   position: absolute;
   inset: 0;
@@ -282,7 +391,6 @@
   display: block;
 }
 
-/* Rounded cardstock thickness slices visible mid-flip at 90° */
 .hero-card__edge {
   position: absolute;
   inset: 0;
@@ -300,7 +408,6 @@
   transform: translateZ(-0.65px);
 }
 
-/* Subtle interactive & ambient sheen lighting overlay on cards */
 .hero-card__lighting {
   position: absolute;
   inset: 0;
@@ -338,13 +445,12 @@
 }
 
 .hero-card__lighting--back {
-  background:
-    linear-gradient(
-      122deg,
-      transparent 30%,
-      rgba(248, 232, 188, 0.28) 50%,
-      transparent 70%
-    );
+  background: linear-gradient(
+    122deg,
+    transparent 30%,
+    rgba(248, 232, 188, 0.28) 50%,
+    transparent 70%
+  );
   background-size: 260% 260%;
   animation: hero-back-sheen 10.5s ease-in-out infinite;
   mix-blend-mode: screen;
@@ -421,13 +527,13 @@
   left: 50%;
   z-index: 0;
   transform: translate(-50%, -50%);
-  opacity: 0.72;
+  opacity: 0.58;
   transition: transform 900ms var(--ease-luxury), opacity var(--transition-slow);
 }
 
 .hero__tableau:hover .hero__guilloche {
   transform: translate(-50%, -50%) rotate(12deg) scale(1.03);
-  opacity: 0.95;
+  opacity: 0.85;
 }
 
 .hero-seal {
@@ -466,7 +572,109 @@
   transform: translate(5px, -5px) rotate(-14deg);
 }
 
-/* Independent Hero Card Keyframes */
+/* -------------------------------------------------------------------------- */
+/* Bottom Hairline & Minimal Scroll Cue                                       */
+/* -------------------------------------------------------------------------- */
+
+.hero__footer {
+  position: relative;
+  z-index: 4;
+  padding-block: 0 1.4rem;
+}
+
+.hero__footer-inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+}
+
+.hero__footer-rule {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(198, 165, 106, 0.34) 50%,
+    transparent 100%
+  );
+}
+
+.hero__scroll-cue {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  border: 0;
+  background: transparent;
+  padding: 0.35rem 0.65rem;
+  font-family: var(--font-sans);
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: rgba(223, 196, 143, 0.72);
+  transition: color var(--transition-fast);
+}
+
+.hero__scroll-cue:hover {
+  color: var(--color-gold-bright);
+}
+
+.hero__scroll-line {
+  width: 1px;
+  height: 22px;
+  background: linear-gradient(180deg, var(--color-gold-bright) 0%, transparent 100%);
+  animation: hero-scroll-pulse 2.6s ease-in-out infinite;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Keyframes                                                                  */
+/* -------------------------------------------------------------------------- */
+
+@keyframes hero-chandelier-drift {
+  0%,
+  100% {
+    opacity: 0.76;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: translate3d(-2%, 1.5%, 0) scale(1.04);
+  }
+}
+
+@keyframes hero-dust-rise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.7);
+  }
+  28% {
+    opacity: 0.65;
+  }
+  70% {
+    opacity: 0.35;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(14px, -96px, 0) scale(1.08);
+  }
+}
+
+@keyframes hero-scroll-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scaleY(0.82);
+    transform-origin: top center;
+  }
+  50% {
+    opacity: 1;
+    transform: scaleY(1.08);
+    transform-origin: top center;
+  }
+}
+
 @keyframes hero-ace-float {
   0%,
   100% {
@@ -490,7 +698,6 @@
   }
 }
 
-/* Occasional silky vertical 3D flip revealing bespoke burgundy-and-gold back */
 @keyframes hero-ace-flip {
   0% {
     transform: rotateX(0deg) rotateY(0deg);
@@ -601,52 +808,45 @@
   }
 }
 
-/* Ornamental Bottom House Strip */
-.hero__strip {
-  position: relative;
-  z-index: 2;
-  border-top: 1px solid rgba(198, 165, 106, 0.28);
-  border-bottom: 1px solid rgba(198, 165, 106, 0.28);
-  background: rgba(23, 19, 19, 0.72);
-  padding-block: 0.95rem;
-}
-
-.hero__strip-inner {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem 1.75rem;
-  font-size: 0.7rem;
-  font-weight: 600;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--color-gold-bright);
-}
-
-.hero__strip-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-}
+/* -------------------------------------------------------------------------- */
+/* Responsive Refinements (Tablet & Mobile)                                   */
+/* -------------------------------------------------------------------------- */
 
 @media (max-width: 980px) {
+  .hero__bg-image {
+    object-position: 68% 50%;
+  }
+
+  .hero__scrim {
+    background: linear-gradient(
+      to bottom,
+      rgba(12, 9, 9, 0.84) 0%,
+      rgba(12, 9, 9, 0.62) 48%,
+      rgba(14, 10, 10, 0.74) 84%,
+      var(--color-charcoal) 100%
+    );
+  }
+
   .hero__container {
     grid-template-columns: 1fr;
     text-align: center;
+    padding-top: clamp(1rem, 3vw, 2rem);
   }
 
   .hero__content {
     margin-inline: auto;
   }
 
-  .hero__actions {
+  .hero__eyebrow {
     justify-content: center;
   }
 
-  .hero__ledger {
-    max-width: 480px;
+  .hero__sub {
     margin-inline: auto;
+  }
+
+  .hero__actions {
+    align-items: center;
   }
 
   .hero__visual {
@@ -665,9 +865,26 @@
 }
 
 @media (max-width: 520px) {
-  .hero__ledger {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 0.65rem;
+  .hero {
+    padding-top: calc(var(--nav-height) + 1.5rem);
+  }
+
+  .hero__headline {
+    font-size: clamp(2.45rem, 11vw, 3.2rem);
+  }
+
+  .hero__sub {
+    font-size: 1.12rem;
+    margin-top: 1.15rem;
+  }
+
+  .hero__actions {
+    margin-top: 1.75rem;
+  }
+
+  .hero__microcopy {
+    font-size: 0.66rem;
+    letter-spacing: 0.18em;
   }
 
   .hero__tableau {
@@ -707,13 +924,16 @@
     width: 280px;
     height: 280px;
   }
-
-  .hero__strip-inner {
-    justify-content: center;
-  }
 }
 
+/* -------------------------------------------------------------------------- */
+/* Reduced Motion                                                             */
+/* -------------------------------------------------------------------------- */
+
 @media (prefers-reduced-motion: reduce) {
+  .hero__spotlight,
+  .hero__mote,
+  .hero__scroll-line,
   .hero-card-float--back,
   .hero-card-float--front,
   .hero-card-flipper,
@@ -743,6 +963,7 @@
     transform: none;
   }
 
+  .hero__cta-arrow,
   .hero__tableau:hover .hero__guilloche,
   .hero__tableau:hover .hero-seal,
   .hero__tableau:hover .hero-chip-wrap,
