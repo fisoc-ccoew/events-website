@@ -3,7 +3,7 @@
    --------------------------------------------------------------------------
    Palette: Deep Burgundy (#450609), Dark Maroon (#350D10), Brownish Red
    (#542326), Near Black (#171313), Antique Gold (#C6A56A), Warm Ivory
-   (#F1E5D0). No neon red, no arcade glare, restrained editorial polish.
+   (#F1E5D0). Solid opaque backdrop from frame 0 so nothing bleeds through.
    ========================================================================== */
 
 .slot-overlay {
@@ -18,7 +18,7 @@
   --slot-gold-deep: #8e6e38;
   --slot-bronze: #5c4527;
   --slot-ivory: #f1e5d0;
-  --slot-ivory-soft: rgba(241, 229, 208, 0.72);
+  --slot-ivory-soft: rgba(241, 229, 208, 0.78);
 
   --symbol-h: clamp(82px, 12.6vh, 118px);
   --reel-w: clamp(82px, 15.5vw, 134px);
@@ -27,40 +27,32 @@
 
   position: fixed;
   inset: 0;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
   z-index: calc(var(--z-modal) + 20);
   display: grid;
   place-items: center;
   padding: clamp(0.85rem, 3vh, 2rem) clamp(0.75rem, 3vw, 1.5rem);
   overflow: hidden;
-  opacity: 0;
-  animation: slotOverlayEnter 420ms var(--ease-luxury) forwards;
-  transition: opacity 520ms var(--ease-luxury), transform 520ms var(--ease-luxury);
+  /* Solid opaque base from frame 0 so underlying content never shows through */
+  background-color: #171313;
+  opacity: 1;
+  transition: opacity 520ms var(--ease-luxury);
 }
 
 .slot-overlay--exiting {
-  opacity: 0 !important;
+  opacity: 0;
   pointer-events: none;
-  animation: none;
 }
 
-@keyframes slotOverlayEnter {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-/* ---------- Atmospheric Backdrop ---------- */
+/* ---------- Opaque Vintage Burgundy/Maroon Backdrop ---------- */
 
 .slot-overlay__backdrop {
   position: absolute;
   inset: 0;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
   background:
-    radial-gradient(ellipse 76% 68% at 50% 44%, rgba(84, 35, 38, 0.9) 0%, rgba(53, 13, 16, 0.97) 44%, rgba(19, 13, 13, 0.995) 80%, #0a0606 100%);
+    radial-gradient(ellipse 76% 68% at 50% 44%, #542326 0%, #350d10 44%, #171313 80%, #0a0606 100%);
 }
 
 .slot-overlay__grid {
@@ -565,6 +557,8 @@
 .slot-reel__strip {
   display: flex;
   flex-direction: column;
+  width: 100%;
+  height: calc(var(--symbol-h) * 30);
   will-change: transform, filter;
   transform: translate3d(0, 0, 0);
 }
@@ -572,7 +566,7 @@
 .slot-reel__cell {
   width: 100%;
   height: var(--symbol-h);
-  flex-shrink: 0;
+  flex: 0 0 var(--symbol-h);
   display: grid;
   place-items: center;
   position: relative;
@@ -652,10 +646,10 @@
   z-index: 4;
   opacity: 0;
   background: radial-gradient(
-    ellipse 70% 80% at 50% 50%,
-    rgba(223, 196, 143, 0.24) 0%,
-    rgba(198, 165, 106, 0.08) 54%,
-    transparent 82%
+    ellipse 76% 86% at 50% 50%,
+    rgba(223, 196, 143, 0.26) 0%,
+    rgba(198, 165, 106, 0.1) 52%,
+    transparent 84%
   );
   transition: opacity 520ms var(--ease-luxury);
 }
@@ -693,8 +687,9 @@
 }
 
 .slot-symbol--winning .slot-seven-svg {
-  filter: drop-shadow(0 0 12px rgba(223, 196, 143, 0.62))
-    drop-shadow(0 2px 6px rgba(0, 0, 0, 0.72));
+  filter: drop-shadow(0 0 16px rgba(223, 196, 143, 0.78))
+    drop-shadow(0 0 32px rgba(198, 165, 106, 0.34))
+    drop-shadow(0 2px 6px rgba(0, 0, 0, 0.85));
   animation: slotSevenBloom 760ms var(--ease-luxury) both;
 }
 
@@ -784,8 +779,9 @@
 
 .slot-plaque--jackpot {
   box-shadow:
-    0 0 24px rgba(198, 165, 106, 0.28),
-    0 8px 24px rgba(0, 0, 0, 0.6);
+    0 0 28px rgba(223, 196, 143, 0.34),
+    0 0 56px rgba(198, 165, 106, 0.14),
+    0 10px 28px rgba(0, 0, 0, 0.78);
 }
 
 .slot-plaque__inner {

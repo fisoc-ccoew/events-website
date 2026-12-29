@@ -13,6 +13,7 @@ import { SlotMachineTransition } from './SlotMachineTransition';
 import type { SlotPhase } from './SlotMachineTransition';
 
 const EVENTS_ROUTE = '/events';
+const SCROLL_LOCK_CLASS = 'slot-transition-lock';
 
 export function EventsTransitionProvider({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
@@ -22,7 +23,6 @@ export function EventsTransitionProvider({ children }: { children: ReactNode }) 
   const runningRef = useRef(false);
   const exitTimerRef = useRef<number | null>(null);
   const navTimerRef = useRef<number | null>(null);
-  const previousOverflowRef = useRef<{ html: string; body: string }>({ html: '', body: '' });
   const initiatedPathRef = useRef<string>('');
 
   const clearTimers = useCallback(() => {
@@ -36,17 +36,16 @@ export function EventsTransitionProvider({ children }: { children: ReactNode }) 
     }
   }, []);
 
-  const unlockBody = useCallback(() => {
-    document.documentElement.style.overflow = previousOverflowRef.current.html;
-    document.body.style.overflow = previousOverflowRef.current.body;
+  const unlockScroll = useCallback(() => {
+    document.documentElement.classList.remove(SCROLL_LOCK_CLASS);
   }, []);
 
   const finishImmediately = useCallback(() => {
     clearTimers();
     runningRef.current = false;
     setPhase(null);
-    unlockBody();
-  }, [clearTimers, unlockBody]);
+    unlockScroll();
+  }, [clearTimers, unlockScroll]);
 
   // Ensure browser Back/Forward navigation cancels any in-flight transition cleanly.
   useEffect(() => {
@@ -59,10 +58,7 @@ export function EventsTransitionProvider({ children }: { children: ReactNode }) 
     return () => {
       window.removeEventListener('popstate', handlePopState);
       clearTimers();
-      if (runningRef.current) {
-        document.documentElement.style.overflow = previousOverflowRef.current.html;
-        document.body.style.overflow = previousOverflowRef.current.body;
-      }
+      document.documentElement.classList.remove(SCROLL_LOCK_CLASS);
     };
   }, [clearTimers, finishImmediately]);
 
@@ -78,23 +74,28 @@ export function EventsTransitionProvider({ children }: { children: ReactNode }) 
     }
   }, [finishImmediately, location.pathname, phase]);
 
+  const handleJackpotReached = useCallback(() => {
+    if (!runningRef.current) return;
+    setPhase('jackpot');
+  }, []);
+
   const navigateAndFadeOut = useCallback(() => {
     if (!runningRef.current) return;
     clearTimers();
 
-    // Swap route cleanly underneath the fully opaque slot overlay first.
+    // Navigate to /events while the full-screen opaque overlay is still covering.
     navigate(EVENTS_ROUTE);
 
-    // Wait briefly so the Events page paints at the top before revealing it.
+    // Hold opaque coverage briefly so /events mounts cleanly at top before fading in.
     navTimerRef.current = window.setTimeout(() => {
       setPhase('exiting');
       exitTimerRef.current = window.setTimeout(() => {
         runningRef.current = false;
         setPhase(null);
-        unlockBody();
+        unlockScroll();
       }, 540);
     }, 90);
-  }, [clearTimers, navigate, unlockBody]);
+  }, [clearTimers, navigate, unlockScroll]);
 
   const handleSkip = useCallback(() => {
     if (!runningRef.current) return;
@@ -123,21 +124,19 @@ export function EventsTransitionProvider({ children }: { children: ReactNode }) 
 
     runningRef.current = true;
     initiatedPathRef.current = location.pathname;
-    previousOverflowRef.current = {
-      html: document.documentElement.style.overflow,
-      body: document.body.style.overflow,
-    };
-    document.documentElement.style.overflow = 'hidden';
-    document.body.style.overflow = 'hidden';
+    document.documentElement.classList.add(SCROLL_LOCK_CLASS);
     setPhase('spinning');
   }, [location.pathname, navigate]);
+
+  const isCovering = phase === 'spinning' || phase === 'jackpot';
 
   const value = useMemo<EventsTransitionContextValue>(
     () => ({
       isTransitioning: phase !== null,
+      isCovering,
       triggerEventsTransition,
     }),
-    [phase, triggerEventsTransition],
+    [isCovering, phase, triggerEventsTransition],
   );
 
   return (
@@ -146,6 +145,7 @@ export function EventsTransitionProvider({ children }: { children: ReactNode }) 
       {phase !== null && (
         <SlotMachineTransition
           phase={phase}
+          onJackpotReached={handleJackpotReached}
           onJackpotComplete={navigateAndFadeOut}
           onSkip={handleSkip}
         />

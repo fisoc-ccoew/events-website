@@ -12,6 +12,7 @@ export type SlotPhase =
 
 interface SlotMachineTransitionProps {
   phase: SlotPhase;
+  onJackpotReached: () => void;
   onJackpotComplete: () => void;
   onSkip: () => void;
 }
@@ -49,36 +50,41 @@ const CYCLE_COPIES = 3;
 
 interface ReelTiming {
   startDelayMs: number;
-  cruiseDurationMs: number;
-  /** Minimum symbols remaining once deceleration begins (rounded to land on 7) */
-  minDecelSymbols: number;
+  /** Exact number of symbols travelled during the Hermite deceleration phase */
+  decelSymbols: number;
+  /** Final negative multiple of SYMBOL_COUNT + SEVEN_INDEX (ensures exact 7 stop) */
+  targetCycles: number;
   /** Starting symbol index offset so all three reels begin visually varied */
   initialIndex: number;
   /** Cruise speed in symbols per second */
   maxSpeed: number;
 }
 
+/**
+ * Tuned strictly left-to-right with C1-continuous velocity matching:
+ * Reel 1 stops at ~2.18s, Reel 2 at ~2.87s, Reel 3 at ~3.57s.
+ */
 const REEL_TIMINGS: readonly ReelTiming[] = [
   {
     startDelayMs: 90,
-    cruiseDurationMs: 520,
-    minDecelSymbols: 6,
+    decelSymbols: 6.5,
+    targetCycles: 1,
     initialIndex: 3,
     maxSpeed: 17.5,
   },
   {
     startDelayMs: 130,
-    cruiseDurationMs: 880,
-    minDecelSymbols: 7,
+    decelSymbols: 6.5,
+    targetCycles: 2,
     initialIndex: 6,
     maxSpeed: 18.2,
   },
   {
     startDelayMs: 170,
-    cruiseDurationMs: 1280,
-    minDecelSymbols: 8,
+    decelSymbols: 8.5,
+    targetCycles: 3,
     initialIndex: 1,
-    maxSpeed: 19.0,
+    maxSpeed: 17.6,
   },
 ];
 
@@ -228,6 +234,7 @@ const ARCH_JEWELS = [0, 1, 2, 3, 4, 5, 6, 7, 8];
 
 export function SlotMachineTransition({
   phase,
+  onJackpotReached,
   onJackpotComplete,
   onSkip,
 }: SlotMachineTransitionProps) {
@@ -235,7 +242,12 @@ export function SlotMachineTransition({
   const stripRefs = useRef<(HTMLDivElement | null)[]>([null, null, null]);
   const rafRef = useRef<number | null>(null);
   const completeCalledRef = useRef(false);
+  const onJackpotReachedRef = useRef(onJackpotReached);
   const onCompleteRef = useRef(onJackpotComplete);
+
+  useEffect(() => {
+    onJackpotReachedRef.current = onJackpotReached;
+  }, [onJackpotReached]);
 
   useEffect(() => {
     onCompleteRef.current = onJackpotComplete;
@@ -298,18 +310,18 @@ export function SlotMachineTransition({
     const lockedFlags: [boolean, boolean, boolean] = [false, false, false];
     const startWall = performance.now();
 
-    // Compute C1-continuous deceleration target & duration for each reel.
+    // Compute C1-continuous deceleration target & exact duration for each reel.
+    // Guaranteed strict left-to-right stopping order on exact SEVEN_INDEX (0).
     const reelStates = REEL_TIMINGS.map((timing) => {
       const spinUpDurationMs = 240;
+      const decelTarget = -timing.targetCycles * SYMBOL_COUNT + SEVEN_INDEX;
+      const decelDistance = timing.decelSymbols;
+      const preDecelPos = decelTarget + decelDistance;
       const accelDist = (timing.maxSpeed * spinUpDurationMs) / 2000;
-      const cruiseDistance = accelDist + (timing.maxSpeed * timing.cruiseDurationMs) / 1000;
-      const preDecelPos = timing.initialIndex - cruiseDistance;
-      // Pick the first SEVEN_INDEX position at least minDecelSymbols further downward.
-      const maxAllowed = preDecelPos - timing.minDecelSymbols;
-      const decelTarget = Math.floor(maxAllowed / SYMBOL_COUNT) * SYMBOL_COUNT + SEVEN_INDEX;
-      const decelDistance = preDecelPos - decelTarget;
+      const cruiseDist = Math.max(0, timing.initialIndex - preDecelPos - accelDist);
+      const cruiseDurationMs = (cruiseDist / timing.maxSpeed) * 1000;
       const decelDurationMs = (DECEL_TANGENT * decelDistance * 1000) / timing.maxSpeed;
-      const decelStartMs = timing.startDelayMs + spinUpDurationMs + timing.cruiseDurationMs;
+      const decelStartMs = timing.startDelayMs + spinUpDurationMs + cruiseDurationMs;
       return {
         spinUpDurationMs,
         accelDist,
@@ -383,6 +395,7 @@ export function SlotMachineTransition({
         rafRef.current = window.requestAnimationFrame(tick);
       } else {
         setJackpotLit(true);
+        onJackpotReachedRef.current();
         timers.push(
           window.setTimeout(() => {
             if (!cancelled && !completeCalledRef.current) {

@@ -1,7 +1,10 @@
 import { createContext, useContext } from 'react';
 
 export interface EventsTransitionContextValue {
+  /** True from click until the fade-out overlay unmounts completely. */
   isTransitioning: boolean;
+  /** True while the full-screen slot machine is spinning or holding the jackpot reveal. */
+  isCovering: boolean;
   triggerEventsTransition: () => void;
 }
 
