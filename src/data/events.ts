@@ -18,71 +18,106 @@ export const CLUB_INFO = {
   fullName: 'Finance and Economics Club',
   college: 'Cummins College of Engineering for Women, Pune',
   editionLabel: 'Annual Flagship Events Edition — Placeholder',
-  contactEmail: 'contact-email-placeholder@example.edu',
-  contactPhone: 'Phone number TBA (replace before launch)',
-  officeLocation: 'Campus venue / club room TBA, CCOEW Pune',
-  instagramUrl: '',
-  linkedinUrl: '',
-  websiteUrl: '',
+  contactEmail: 'fisoc@cumminscollege.in',
+  contactPhone: 'TBA',
+  officeLocation: 'CCOEW Pune',
+  instagramUrl: 'https://www.instagram.com/fisoc_ccew/',
+  linkedinUrl: 'https://www.linkedin.com/company/finance-and-economics-club/',
+  websiteUrl: 'https://fisoc.vercel.app/',
 } as const;
 
-export interface GalleryPlaceholderItem {
+export interface GalleryItem {
   id: string;
   label: string;
   subtitle: string;
-  aspect: 'wide' | 'tall' | 'square';
+  alt: string;
+  aspect: 'feature' | 'wide' | 'tall' | 'square';
   src: string;
   suit: 'spade' | 'diamond' | 'club' | 'heart';
+  /** CSS object-position used when the grid crops the photo. */
+  focus?: string;
 }
 
-export const GALLERY_ITEMS: GalleryPlaceholderItem[] = [
+export const GALLERY_ITEMS: GalleryItem[] = [
   {
     id: 'gal-1',
-    label: 'Archive Photo 01 — Opening Keynote',
-    subtitle: 'Placeholder for flagship opening session & stage photography',
-    aspect: 'wide',
-    src: '',
-    suit: 'spade',
+    label: 'The FiSOC Team',
+    subtitle: 'FiSOC',
+    alt: 'Nine FiSOC members in club T-shirts posing together on the seminar hall stage',
+    aspect: 'feature',
+    src: '/assets/gallery/fisoc-team.webp',
+    suit: 'diamond',
+    focus: '50% 40%',
   },
   {
     id: 'gal-2',
-    label: 'Archive Photo 02 — Trading Floor',
-    subtitle: 'Placeholder for live simulation & participant desk shots',
-    aspect: 'square',
-    src: '',
-    suit: 'diamond',
+    label: 'Welcome to Cash of Clans',
+    subtitle: 'Cash of Clans',
+    alt: 'Hand-painted Welcome to Cash of Clans sign with a treasure chest, palm tree and rupee money bag',
+    aspect: 'tall',
+    src: '/assets/gallery/cash-of-clans-welcome.webp',
+    suit: 'spade',
+    focus: '50% 85%',
   },
   {
     id: 'gal-3',
-    label: 'Archive Photo 03 — Auction Table',
-    subtitle: 'Placeholder for bidding paddles & strategy rounds',
-    aspect: 'square',
-    src: '',
+    label: 'The Trading Floor',
+    subtitle: 'BeTrade 2026',
+    alt: 'Student teams at country desks with laptops under strings of currency-note bunting at BeTrade 2026',
+    aspect: 'tall',
+    src: '/assets/gallery/betrade-trading-floor.webp',
     suit: 'club',
+    focus: '50% 70%',
   },
   {
     id: 'gal-4',
-    label: 'Archive Photo 04 — Policy Summit',
-    subtitle: 'Placeholder for panel discussions & delegate debates',
+    label: 'News Flash',
+    subtitle: 'BeTrade 2026',
+    alt: 'BeTrade 2026 Barter or Betrayal table card in front of a News Flash board',
     aspect: 'tall',
-    src: '',
+    src: '/assets/gallery/betrade-news-flash.webp',
     suit: 'heart',
+    focus: '50% 60%',
   },
   {
     id: 'gal-5',
-    label: 'Archive Photo 05 — Winners Circle',
-    subtitle: 'Placeholder for trophy distribution & club closing photo',
-    aspect: 'square',
-    src: '',
+    label: 'The FinCode Group Photo',
+    subtitle: 'FinCode',
+    alt: 'Participants and organisers standing together in a classroom at FinCode',
+    aspect: 'wide',
+    src: '/assets/gallery/fincode-group.webp',
     suit: 'spade',
+    focus: '50% 62%',
   },
   {
     id: 'gal-6',
-    label: 'Archive Photo 06 — Organizing Team',
-    subtitle: 'Placeholder for FiSOC core committee & volunteer showcase',
-    aspect: 'wide',
-    src: '',
+    label: 'Piecing It Together',
+    subtitle: 'Cash of Clans',
+    alt: 'Overhead view of a team crouched around cards on the floor at Cash of Clans',
+    aspect: 'square',
+    src: '/assets/gallery/cash-of-clans-huddle.webp',
     suit: 'diamond',
+    focus: '50% 50%',
+  },
+  {
+    id: 'gal-7',
+    label: 'A Full House',
+    subtitle: 'FiSOC Orientation',
+    alt: 'Students seated in the seminar hall laughing during the FiSOC orientation',
+    aspect: 'square',
+    src: '/assets/gallery/orientation-audience.webp',
+    suit: 'club',
+    focus: '40% 50%',
+  },
+  {
+    id: 'gal-8',
+    label: 'On Stage',
+    subtitle: 'FiSOC Orientation',
+    alt: 'FiSOC members on stage running a game for the audience at orientation',
+    aspect: 'wide',
+    src: '/assets/gallery/orientation-stage.webp',
+    suit: 'heart',
+    focus: '50% 78%',
   },
 ];
 

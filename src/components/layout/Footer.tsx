@@ -1,3 +1,4 @@
+
 import { useState } from 'react';
 import type { MouseEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
@@ -75,7 +76,9 @@ export function Footer() {
   };
 
   const handlePlaceholderSocial = (platform: string) => {
-    setNotice(`${platform} link placeholder — add the official URL in src/data/events.ts.`);
+    setNotice(
+      `${platform} link placeholder — add the official URL in src/data/events.ts.`
+    );
   };
 
   return (
@@ -98,10 +101,9 @@ export function Footer() {
               </div>
             </div>
             <p className="footer__bio">
-              Official events platform for {CLUB_INFO.shortName} at {CLUB_INFO.college}. Designed as
-              a reusable, modular foundation for annual flagship competitions.
+              Official events platform for {CLUB_INFO.shortName} at MKSSS&apos;s{' '}
+              {CLUB_INFO.college}.
             </p>
-            <span className="placeholder-tag">Contact Details Pending</span>
           </div>
 
           <div>
@@ -127,13 +129,21 @@ export function Footer() {
                 </li>
               ))}
               <li>
-                <Link to="/events" className="footer__link" onClick={handleEventsClick}>
+                <Link
+                  to="/events"
+                  className="footer__link"
+                  onClick={handleEventsClick}
+                >
                   <SuitGlyph suit="diamond" size={10} />
                   <span>Events</span>
                 </Link>
               </li>
               <li>
-                <Link to="/events" className="footer__link" onClick={handleEventsClick}>
+                <Link
+                  to="/events"
+                  className="footer__link"
+                  onClick={handleEventsClick}
+                >
                   <SuitGlyph suit="diamond" size={10} />
                   <span>All Events Directory</span>
                 </Link>
@@ -142,11 +152,13 @@ export function Footer() {
           </div>
 
           <div>
-            <h3 className="footer__heading">Contact (Placeholders)</h3>
+            <h3 className="footer__heading">Contact</h3>
             <ul className="footer__list">
               <li className="footer__contact-item">
                 <Mail size={16} className="footer__contact-icon" aria-hidden="true" />
-                <span>{CLUB_INFO.contactEmail}</span>
+                <a href={`mailto:${CLUB_INFO.contactEmail}`} className="footer__link">
+                  {CLUB_INFO.contactEmail}
+                </a>
               </li>
               <li className="footer__contact-item">
                 <Phone size={16} className="footer__contact-icon" aria-hidden="true" />
@@ -166,42 +178,22 @@ export function Footer() {
                 { label: 'Instagram', url: CLUB_INFO.instagramUrl, Icon: InstagramIcon },
                 { label: 'LinkedIn', url: CLUB_INFO.linkedinUrl, Icon: LinkedInIcon },
                 { label: 'Club Website', url: CLUB_INFO.websiteUrl, Icon: Globe },
-              ].map(({ label, url, Icon }) =>
-                url ? (
-                  <a
-                    key={label}
-                    href={url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="footer__social-btn"
-                  >
-                    <span className="footer__social-label">
-                      <Icon size={15} />
-                      {label}
-                    </span>
-                    <ArrowUpRight size={14} />
-                  </a>
-                ) : (
-                  <button
-                    key={label}
-                    type="button"
-                    className="footer__social-btn"
-                    onClick={() => handlePlaceholderSocial(label)}
-                  >
-                    <span className="footer__social-label">
-                      <Icon size={15} />
-                      {label} (TBA)
-                    </span>
-                    <ArrowUpRight size={14} />
-                  </button>
-                ),
-              )}
+              ].map(({ label, url, Icon }) => (
+                <a
+                  key={label}
+                  href={url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="footer__social-btn"
+                >
+                  <span className="footer__social-label">
+                    <Icon size={15} />
+                    {label}
+                  </span>
+                  <ArrowUpRight size={14} />
+                </a>
+              ))}
             </div>
-            {notice && (
-              <p className="footer__social-feedback" role="status" aria-live="polite">
-                {notice}
-              </p>
-            )}
           </div>
         </div>
 
