@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { PointerEvent as ReactPointerEvent } from 'react';
 import { motion } from 'motion/react';
-import { ArrowDownRight, ArrowRight } from 'lucide-react';
-import { CLUB_INFO } from '../../data/events';
-import { heroStagger, LUXURY_EASE } from '../../lib/motion';
+import { ArrowRight } from 'lucide-react';
+import { LUXURY_EASE } from '../../lib/motion';
 import { useEventsTransition } from '../transitions/eventsTransition';
 import { Button } from '../ui/Button';
 import { GuillocheRing, PokerChipEmblem, VintageDie } from '../ui/CasinoMotifs';
