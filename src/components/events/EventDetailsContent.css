@@ -92,6 +92,7 @@
   width: 100%;
   aspect-ratio: 16 / 9;
   object-fit: cover;
+  object-position: top;
 }
 
 .event-detail__art-meta {
