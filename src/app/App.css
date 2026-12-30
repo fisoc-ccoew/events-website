@@ -1,0 +1,21 @@
+/* Subtle, pure-opacity reveal for the existing homepage after invitation exit.
+   Never uses transform so fixed-position headers and smooth scroll stay intact. */
+
+.app-shell--revealing {
+  animation: app-homepage-reveal 920ms var(--ease-luxury) both;
+}
+
+@keyframes app-homepage-reveal {
+  from {
+    opacity: 0.16;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-shell--revealing {
+    animation: none;
+  }
+}
