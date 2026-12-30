@@ -1,0 +1,1096 @@
+/* ==========================================================================
+   FiSOC Invitation Envelope Overlay — Private Luxury Casino Aesthetic
+   All classes are strictly scoped under `.fi-inv*` to remain isolated.
+   ========================================================================== */
+
+.fi-inv {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: clamp(1rem, 3vw, 2rem);
+  background-color: #0b0808;
+  color: var(--color-parchment);
+  font-family: var(--font-sans);
+  isolation: isolate;
+}
+
+.fi-inv.is-exiting {
+  pointer-events: none;
+}
+
+/* Soft antique-gold light veil spreading outward on acceptance */
+.fi-inv__gold-wash {
+  position: fixed;
+  inset: -20%;
+  z-index: 30;
+  pointer-events: none;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 50% 48%,
+    rgba(248, 241, 228, 0.56) 0%,
+    rgba(223, 196, 143, 0.36) 28%,
+    rgba(198, 165, 106, 0.14) 56%,
+    transparent 76%
+  );
+  filter: blur(28px);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Atmospheric Background Layers                                              */
+/* -------------------------------------------------------------------------- */
+
+.fi-inv__backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 68% 58% at 50% 48%, rgba(69, 6, 9, 0.34) 0%, rgba(28, 16, 16, 0.42) 48%, rgba(8, 6, 6, 0.96) 100%),
+    linear-gradient(160deg, #0d0909 0%, #161111 52%, #090707 100%);
+}
+
+.fi-inv__lattice {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.52;
+  background-image:
+    repeating-linear-gradient(
+      45deg,
+      rgba(198, 165, 106, 0.032) 0px,
+      rgba(198, 165, 106, 0.032) 1px,
+      transparent 1px,
+      transparent 34px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      rgba(198, 165, 106, 0.032) 0px,
+      rgba(198, 165, 106, 0.032) 1px,
+      transparent 1px,
+      transparent 34px
+    );
+  mask-image: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.15) 74%, transparent 100%);
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.15) 74%, transparent 100%);
+}
+
+.fi-inv__spotlight {
+  position: absolute;
+  inset: -12%;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at 50% 44%,
+    rgba(223, 196, 143, 0.12) 0%,
+    rgba(198, 165, 106, 0.05) 28%,
+    transparent 60%
+  );
+  animation: fi-inv-breathe 7.5s ease-in-out infinite;
+}
+
+.fi-inv__grain {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.055;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.86' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.fi-inv__rosette {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 0;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  opacity: 0.24;
+  animation: fi-inv-slow-spin 90s linear infinite;
+}
+
+.fi-inv__motes {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.fi-inv__mote {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(248, 241, 228, 0.92) 0%, rgba(198, 165, 106, 0.45) 55%, transparent 100%);
+  box-shadow: 0 0 8px rgba(223, 196, 143, 0.45);
+}
+
+/* Ornamental viewport hairline frame */
+.fi-inv__frame {
+  position: absolute;
+  inset: clamp(0.65rem, 2vw, 1.5rem);
+  z-index: 2;
+  pointer-events: none;
+  border: 1px solid rgba(198, 165, 106, 0.16);
+}
+
+.fi-inv__frame-corner {
+  position: absolute;
+  opacity: 0.56;
+}
+
+.fi-inv__frame-corner--tl {
+  top: -1px;
+  left: -1px;
+}
+
+.fi-inv__frame-corner--tr {
+  top: -1px;
+  right: -1px;
+}
+
+.fi-inv__frame-corner--bl {
+  bottom: -1px;
+  left: -1px;
+}
+
+.fi-inv__frame-corner--br {
+  bottom: -1px;
+  right: -1px;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Top Utility Bar (Brand Mark + Skip Intro)                                  */
+/* -------------------------------------------------------------------------- */
+
+.fi-inv__topbar {
+  position: absolute;
+  top: clamp(1.1rem, 2.8vw, 2.1rem);
+  left: clamp(1.25rem, 3.6vw, 2.8rem);
+  right: clamp(1.25rem, 3.6vw, 2.8rem);
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.fi-inv__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-parchment);
+  opacity: 0.86;
+}
+
+.fi-inv__brand-suit {
+  color: var(--color-gold-bright);
+}
+
+.fi-inv__brand-dot {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--color-gold);
+  opacity: 0.65;
+}
+
+.fi-inv__brand-sub {
+  font-family: var(--font-sans);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  color: var(--color-gold);
+}
+
+.fi-inv__skip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.48rem 0.95rem;
+  border-radius: var(--radius-xs);
+  border: 1px solid rgba(198, 165, 106, 0.28);
+  background: rgba(14, 10, 10, 0.58);
+  backdrop-filter: blur(8px);
+  color: var(--parchment-muted);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  transition:
+    color var(--transition-fast),
+    border-color var(--transition-fast),
+    background-color var(--transition-fast);
+}
+
+.fi-inv__skip:hover {
+  color: var(--color-gold-bright);
+  border-color: rgba(223, 196, 143, 0.68);
+  background: rgba(34, 24, 24, 0.82);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Center Stage Layout                                                        */
+/* -------------------------------------------------------------------------- */
+
+.fi-inv__content {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  max-width: 720px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(1.4rem, 3.2vh, 2.35rem);
+  padding-block: 3.5rem 2rem;
+}
+
+.fi-inv__intro {
+  text-align: center;
+  max-width: 560px;
+  padding-inline: 0.5rem;
+  pointer-events: none;
+}
+
+.fi-inv__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-bottom: 0.85rem;
+  font-family: var(--font-sans);
+  font-size: clamp(0.66rem, 1.4vw, 0.75rem);
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--color-gold-bright);
+}
+
+.fi-inv__eyebrow-line {
+  width: clamp(20px, 4vw, 42px);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--color-gold), transparent);
+}
+
+.fi-inv__headline {
+  font-family: var(--font-editorial);
+  font-size: clamp(1.6rem, 3.6vw, 2.55rem);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  color: var(--color-parchment-light);
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.55);
+}
+
+.fi-inv__headline em {
+  font-style: italic;
+  color: var(--color-gold-bright);
+}
+
+/* -------------------------------------------------------------------------- */
+/* 3D Envelope Anatomy                                                        */
+/* -------------------------------------------------------------------------- */
+
+.fi-inv__stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  perspective: 1400px;
+  will-change: transform, opacity;
+}
+
+.fi-inv__envelope-glow {
+  position: absolute;
+  inset: -14% -8%;
+  pointer-events: none;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(198, 165, 106, 0.2) 0%,
+    rgba(111, 23, 27, 0.16) 40%,
+    transparent 72%
+  );
+  filter: blur(22px);
+  transition: opacity var(--transition-base), transform var(--transition-base);
+}
+
+/* Subtle gold velocity streak trailing behind the dealt envelope */
+.fi-inv__swipe-trail {
+  position: absolute;
+  top: 50%;
+  left: -18%;
+  width: 92%;
+  height: 62%;
+  transform: translateY(-50%) skewX(-18deg);
+  pointer-events: none;
+  border-radius: 50%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(198, 165, 106, 0.08) 46%,
+    rgba(223, 196, 143, 0.24) 76%,
+    transparent 100%
+  );
+  filter: blur(16px);
+  z-index: 0;
+}
+
+.fi-inv__envelope {
+  position: relative;
+  width: clamp(290px, 82vw, 480px);
+  aspect-ratio: 1.56 / 1;
+  border-radius: 4px;
+  box-shadow:
+    0 34px 72px rgba(0, 0, 0, 0.72),
+    0 12px 28px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(198, 165, 106, 0.28);
+  transition:
+    transform 460ms var(--ease-luxury),
+    box-shadow 460ms var(--ease-luxury);
+}
+
+.fi-inv__envelope.is-interactive {
+  cursor: pointer;
+}
+
+.fi-inv__envelope.is-interactive:hover,
+.fi-inv__envelope.is-interactive:focus-visible {
+  transform: translateY(-7px) rotate(1.1deg) scale(1.015);
+  box-shadow:
+    0 42px 84px rgba(0, 0, 0, 0.78),
+    0 14px 34px rgba(198, 165, 106, 0.16),
+    0 0 0 1px rgba(223, 196, 143, 0.58);
+}
+
+.fi-inv__envelope.is-interactive:focus-visible {
+  outline: 2px solid var(--color-gold-bright);
+  outline-offset: 8px;
+}
+
+.fi-inv__envelope.is-interactive:hover .fi-inv__seal-whole {
+  transform: translateY(-2px) scale(1.06) rotate(0deg);
+}
+
+.fi-inv__envelope.is-interactive:hover .fi-inv__seal-sheen {
+  opacity: 1;
+  transform: scale(1.08);
+}
+
+.fi-inv__envelope.is-interactive:hover .fi-inv__seal-halo {
+  opacity: 0.95;
+  transform: scale(1.18);
+}
+
+/* 1. Envelope inner back wall */
+.fi-inv__env-back {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: 4px;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 24%, rgba(111, 23, 27, 0.52) 0%, transparent 64%),
+    linear-gradient(180deg, #1b1213 0%, #120d0d 100%);
+  border: 1px solid rgba(198, 165, 106, 0.24);
+}
+
+.fi-inv__env-back-pattern {
+  position: absolute;
+  inset: 0;
+  opacity: 0.34;
+  background-image:
+    repeating-linear-gradient(
+      45deg,
+      rgba(223, 196, 143, 0.12) 0px,
+      rgba(223, 196, 143, 0.12) 1px,
+      transparent 1px,
+      transparent 14px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      rgba(223, 196, 143, 0.12) 0px,
+      rgba(223, 196, 143, 0.12) 1px,
+      transparent 1px,
+      transparent 14px
+    );
+}
+
+/* 2. Emerging Ivory Invitation Card */
+.fi-inv__card {
+  position: absolute;
+  inset: 5% 4.5% 4% 4.5%;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border-radius: 3px;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 18% 12%, rgba(255, 253, 248, 0.92) 0%, transparent 50%),
+    radial-gradient(circle at 86% 88%, rgba(198, 165, 106, 0.24) 0%, transparent 54%),
+    linear-gradient(170deg, var(--color-parchment-light) 0%, var(--color-parchment) 55%, var(--color-parchment-deep) 100%);
+  color: var(--ink-primary);
+  box-shadow:
+    0 18px 46px rgba(0, 0, 0, 0.42),
+    inset 0 0 0 1px rgba(155, 122, 66, 0.45);
+  padding: clamp(0.85rem, 2.4vw, 1.5rem);
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.fi-inv__card.is-revealed {
+  z-index: 6;
+  pointer-events: auto;
+  box-shadow:
+    0 32px 72px rgba(0, 0, 0, 0.62),
+    0 0 0 1px rgba(223, 196, 143, 0.68),
+    inset 0 0 0 1px rgba(69, 6, 9, 0.16);
+}
+
+.fi-inv__card-border {
+  position: absolute;
+  inset: 7px;
+  pointer-events: none;
+  border: 1px solid rgba(155, 122, 66, 0.48);
+  outline: 1px solid rgba(69, 6, 9, 0.12);
+  outline-offset: -4px;
+}
+
+.fi-inv__card-corner {
+  position: absolute;
+  opacity: 0.72;
+}
+
+.fi-inv__card-corner--tl {
+  top: -1px;
+  left: -1px;
+}
+
+.fi-inv__card-corner--tr {
+  top: -1px;
+  right: -1px;
+}
+
+.fi-inv__card-corner--bl {
+  bottom: -1px;
+  left: -1px;
+}
+
+.fi-inv__card-corner--br {
+  bottom: -1px;
+  right: -1px;
+}
+
+.fi-inv__card-grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.06;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.fi-inv__card-body {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: clamp(0.45rem, 1.3vw, 0.78rem);
+}
+
+.fi-inv__card-crest {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--font-sans);
+  font-size: clamp(0.56rem, 1.25vw, 0.65rem);
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--color-wine);
+}
+
+.fi-inv__card-heading {
+  font-family: var(--font-display);
+  font-size: clamp(0.95rem, 2.5vw, 1.38rem);
+  font-weight: 700;
+  line-height: 1.22;
+  letter-spacing: 0.06em;
+  color: var(--color-oxblood-deep);
+}
+
+.fi-inv__card-heading--sm {
+  font-size: clamp(0.9rem, 2.1vw, 1.18rem);
+  letter-spacing: 0.02em;
+}
+
+.fi-inv__card-divider {
+  width: min(72%, 220px);
+  margin-block: 0.05rem;
+}
+
+.fi-inv__card-welcome {
+  font-family: var(--font-editorial);
+  font-size: clamp(0.95rem, 2.2vw, 1.2rem);
+  font-weight: 600;
+  line-height: 1.28;
+  color: var(--ink-secondary);
+}
+
+.fi-inv__card-welcome em {
+  font-style: italic;
+  color: var(--color-oxblood);
+}
+
+.fi-inv__accept-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  margin-top: clamp(0.25rem, 1vw, 0.55rem);
+  padding: clamp(0.56rem, 1.4vw, 0.72rem) clamp(1.15rem, 3vw, 1.75rem);
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--color-gold-deep);
+  background: linear-gradient(150deg, var(--color-oxblood) 0%, var(--color-oxblood-deep) 100%);
+  color: var(--color-parchment-light);
+  font-family: var(--font-sans);
+  font-size: clamp(0.64rem, 1.35vw, 0.74rem);
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  overflow: hidden;
+  box-shadow:
+    inset 0 0 0 1px rgba(223, 196, 143, 0.28),
+    0 10px 24px rgba(43, 4, 6, 0.34);
+  transition:
+    transform var(--transition-fast),
+    box-shadow var(--transition-fast),
+    border-color var(--transition-fast),
+    background var(--transition-fast);
+}
+
+.fi-inv__accept-btn::after {
+  content: '';
+  position: absolute;
+  top: -15%;
+  left: -80%;
+  width: 48%;
+  height: 130%;
+  transform: skewX(-24deg);
+  background: linear-gradient(90deg, transparent, rgba(223, 196, 143, 0.36), transparent);
+  transition: transform 620ms var(--ease-luxury);
+}
+
+.fi-inv__accept-btn:hover {
+  transform: translateY(-2px);
+  border-color: var(--color-gold-bright);
+  box-shadow:
+    inset 0 0 0 1px rgba(223, 196, 143, 0.52),
+    0 14px 28px rgba(43, 4, 6, 0.44);
+}
+
+.fi-inv__accept-btn:hover::after {
+  transform: skewX(-24deg) translateX(420%);
+}
+
+/* Accepted completion state */
+.fi-inv__accepted-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, var(--color-wine) 0%, var(--color-oxblood-deep) 100%);
+  border: 1.5px solid var(--color-gold-deep);
+  color: var(--color-gold-bright);
+  box-shadow: 0 8px 20px rgba(43, 4, 6, 0.26);
+}
+
+.fi-inv__accepted-eyebrow {
+  font-family: var(--font-sans);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--color-wine);
+}
+
+.fi-inv__accepted-note {
+  max-width: 310px;
+  font-family: var(--font-sans);
+  font-size: clamp(0.68rem, 1.3vw, 0.78rem);
+  line-height: 1.45;
+  color: var(--ink-muted);
+}
+
+.fi-inv__accepted-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+}
+
+.fi-inv__replay-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: clamp(0.25rem, 1vw, 0.55rem);
+  padding: 0.55rem 0.85rem;
+  border-radius: var(--radius-xs);
+  border: 1px solid rgba(69, 6, 9, 0.26);
+  background: rgba(255, 252, 244, 0.52);
+  color: var(--color-oxblood);
+  font-family: var(--font-sans);
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.fi-inv__replay-btn:hover {
+  background: rgba(255, 252, 244, 0.9);
+  border-color: var(--color-oxblood);
+}
+
+/* 3. Envelope Front Pocket */
+.fi-inv__env-front {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: 4px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.fi-inv__fold {
+  position: absolute;
+  inset: 0;
+}
+
+.fi-inv__fold--left {
+  clip-path: polygon(0 0, 52% 54%, 0 100%);
+  background:
+    linear-gradient(125deg, #272021 0%, #1c1617 62%, #141010 100%);
+}
+
+.fi-inv__fold--right {
+  clip-path: polygon(100% 0, 48% 54%, 100% 100%);
+  background:
+    linear-gradient(235deg, #231d1d 0%, #191414 62%, #120e0e 100%);
+}
+
+.fi-inv__fold--bottom {
+  clip-path: polygon(0 100%, 50% 48%, 100% 100%);
+  background:
+    linear-gradient(180deg, #2b2223 0%, #1e1718 42%, #151011 100%);
+  box-shadow: 0 -10px 26px rgba(0, 0, 0, 0.45);
+}
+
+.fi-inv__pocket-trim {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.fi-inv__pocket-monogram {
+  position: absolute;
+  bottom: clamp(0.55rem, 1.8vw, 1rem);
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--font-sans);
+  font-size: clamp(0.52rem, 1.1vw, 0.62rem);
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: rgba(223, 196, 143, 0.56);
+}
+
+.fi-inv__pocket-sep {
+  opacity: 0.5;
+}
+
+/* 4. Top 3D Hinged Flap */
+.fi-inv__flap-wrap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 58%;
+  z-index: 4;
+  perspective: 1200px;
+  pointer-events: none;
+  transition: z-index 0s linear 0.34s;
+}
+
+.fi-inv__envelope.is-open .fi-inv__flap-wrap {
+  z-index: 1;
+}
+
+.fi-inv__flap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-origin: top center;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.fi-inv__flap-face {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(0 0, 100% 0, 50% 98%);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.fi-inv__flap-face--outer {
+  background:
+    radial-gradient(circle at 50% 18%, rgba(223, 196, 143, 0.1) 0%, transparent 62%),
+    linear-gradient(180deg, #322829 0%, #241c1d 54%, #1a1414 100%);
+  filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.58));
+}
+
+.fi-inv__flap-trim {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.fi-inv__flap-face--inner {
+  transform: rotateX(180deg);
+  background:
+    radial-gradient(circle at 50% 80%, rgba(138, 32, 38, 0.56) 0%, rgba(69, 6, 9, 0.92) 60%, #240406 100%);
+}
+
+.fi-inv__flap-liner-pattern {
+  position: absolute;
+  inset: 0;
+  opacity: 0.4;
+  background-image:
+    repeating-linear-gradient(
+      45deg,
+      rgba(223, 196, 143, 0.16) 0px,
+      rgba(223, 196, 143, 0.16) 1px,
+      transparent 1px,
+      transparent 12px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      rgba(223, 196, 143, 0.16) 0px,
+      rgba(223, 196, 143, 0.16) 1px,
+      transparent 1px,
+      transparent 12px
+    );
+}
+
+/* 5. Embossed FiSOC Wax Seal */
+.fi-inv__seal-anchor {
+  position: absolute;
+  top: 53%;
+  left: 50%;
+  z-index: 5;
+  width: clamp(72px, 19vw, 98px);
+  height: clamp(72px, 19vw, 98px);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.fi-inv__seal-halo {
+  position: absolute;
+  inset: -22%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(223, 196, 143, 0.34) 0%, rgba(111, 23, 27, 0.18) 48%, transparent 72%);
+  opacity: 0.56;
+  transition: opacity var(--transition-base), transform var(--transition-base);
+}
+
+.fi-inv__seal-whole {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-4deg);
+  transition: transform 380ms var(--ease-luxury);
+}
+
+.fi-inv__seal-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter:
+    drop-shadow(0 12px 22px rgba(0, 0, 0, 0.68))
+    drop-shadow(0 2px 5px rgba(0, 0, 0, 0.5));
+}
+
+.fi-inv__seal-sheen {
+  position: absolute;
+  inset: 14%;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle at 30% 24%, rgba(255, 248, 228, 0.32) 0%, transparent 56%);
+  opacity: 0.72;
+  transition: opacity var(--transition-base), transform var(--transition-base);
+}
+
+.fi-inv__seal-wordmark {
+  font-family: var(--font-display);
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.fi-inv__seal-ring-text {
+  font-family: var(--font-sans);
+  font-size: 5.2px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+/* Wax fracture animation layers */
+.fi-inv__seal-split {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.fi-inv__seal-half {
+  position: absolute;
+  inset: 0;
+}
+
+.fi-inv__seal-half--left {
+  clip-path: polygon(0 0, 52% 0, 44% 34%, 56% 62%, 47% 100%, 0 100%);
+}
+
+.fi-inv__seal-half--right {
+  clip-path: polygon(52% 0, 100% 0, 100% 100%, 47% 100%, 56% 62%, 44% 34%);
+}
+
+.fi-inv__seal-flash {
+  position: absolute;
+  inset: 6%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(248, 241, 228, 0.9) 0%, rgba(223, 196, 143, 0.45) 45%, transparent 72%);
+  mix-blend-mode: screen;
+}
+
+.fi-inv__seal-crack {
+  position: absolute;
+  top: 4%;
+  bottom: 4%;
+  left: 50%;
+  width: 2px;
+  transform: translateX(-50%) rotate(4deg);
+  background: linear-gradient(180deg, transparent, rgba(255, 248, 228, 0.95), transparent);
+  box-shadow: 0 0 12px rgba(223, 196, 143, 0.9);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Interactive CTA Beneath Envelope                                           */
+/* -------------------------------------------------------------------------- */
+
+.fi-inv__cta-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.fi-inv__cta {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.72rem;
+  min-height: 50px;
+  padding: 0.8rem 2rem;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--color-gold-bright);
+  background: linear-gradient(135deg, var(--color-gold-bright) 0%, var(--color-gold) 52%, var(--color-gold-deep) 100%);
+  color: var(--color-charcoal);
+  font-family: var(--font-sans);
+  font-size: clamp(0.72rem, 1.5vw, 0.82rem);
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  overflow: hidden;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 250, 236, 0.34),
+    inset 0 0 0 3px rgba(69, 6, 9, 0.14),
+    0 14px 36px rgba(0, 0, 0, 0.52),
+    0 0 28px rgba(198, 165, 106, 0.18);
+  transition:
+    transform var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.fi-inv__cta::after {
+  content: '';
+  position: absolute;
+  top: -15%;
+  left: -80%;
+  width: 48%;
+  height: 130%;
+  transform: skewX(-24deg);
+  background: linear-gradient(90deg, transparent, rgba(255, 252, 240, 0.5), transparent);
+  transition: transform 680ms var(--ease-luxury);
+}
+
+.fi-inv__cta:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 250, 236, 0.52),
+    inset 0 0 0 3px rgba(69, 6, 9, 0.18),
+    0 18px 42px rgba(198, 165, 106, 0.32);
+}
+
+.fi-inv__cta:hover:not(:disabled)::after {
+  transform: skewX(-24deg) translateX(420%);
+}
+
+.fi-inv__cta-pip {
+  opacity: 0.72;
+}
+
+.fi-inv__hint {
+  font-size: 0.68rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(241, 229, 208, 0.48);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Keyframes                                                                  */
+/* -------------------------------------------------------------------------- */
+
+@keyframes fi-inv-breathe {
+  0%,
+  100% {
+    opacity: 0.78;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes fi-inv-slow-spin {
+  from {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Responsive Refinements                                                     */
+/* -------------------------------------------------------------------------- */
+
+@media (max-width: 560px) {
+  .fi-inv__frame {
+    inset: 0.5rem;
+  }
+
+  .fi-inv__frame-corner {
+    width: 24px;
+    height: 24px;
+  }
+
+  .fi-inv__rosette {
+    opacity: 0.16;
+    transform: translate(-50%, -50%) scale(0.72);
+  }
+
+  .fi-inv__card {
+    inset: 4% 3% 4% 3%;
+    padding: 0.75rem 0.7rem;
+  }
+
+  .fi-inv__card-border {
+    inset: 5px;
+  }
+
+  .fi-inv__card-corner {
+    width: 15px;
+    height: 15px;
+  }
+
+  .fi-inv__accepted-badge {
+    width: 30px;
+    height: 30px;
+  }
+
+  .fi-inv__card-body {
+    gap: 0.34rem;
+  }
+
+  .fi-inv__accepted-note {
+    font-size: 0.64rem;
+  }
+
+  .fi-inv__cta {
+    padding: 0.74rem 1.35rem;
+    letter-spacing: 0.15em;
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Reduced Motion                                                             */
+/* -------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .fi-inv__spotlight,
+  .fi-inv__rosette {
+    animation: none;
+  }
+
+  .fi-inv__envelope,
+  .fi-inv__envelope-glow,
+  .fi-inv__seal-whole,
+  .fi-inv__seal-halo,
+  .fi-inv__seal-sheen,
+  .fi-inv__cta,
+  .fi-inv__accept-btn {
+    transition: none;
+  }
+
+  .fi-inv__cta::after,
+  .fi-inv__accept-btn::after {
+    display: none;
+  }
+
+  .fi-inv__envelope.is-interactive:hover,
+  .fi-inv__envelope.is-interactive:focus-visible,
+  .fi-inv__envelope.is-interactive:hover .fi-inv__seal-whole,
+  .fi-inv__cta:hover:not(:disabled),
+  .fi-inv__accept-btn:hover {
+    transform: none;
+  }
+}
