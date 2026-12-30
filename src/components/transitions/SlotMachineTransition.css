@@ -1,0 +1,1151 @@
+/* ==========================================================================
+   FiSOC Vintage Luxury Casino Slot Machine Transition
+   --------------------------------------------------------------------------
+   Palette: Deep Burgundy (#450609), Dark Maroon (#350D10), Brownish Red
+   (#542326), Near Black (#171313), Antique Gold (#C6A56A), Warm Ivory
+   (#F1E5D0). Solid opaque backdrop from frame 0 so nothing bleeds through.
+   ========================================================================== */
+
+.slot-overlay {
+  --slot-burgundy: #450609;
+  --slot-maroon: #350d10;
+  --slot-mahogany: #542326;
+  --slot-mahogany-deep: #2a1113;
+  --slot-near-black: #171313;
+  --slot-obsidian: #0f0b0b;
+  --slot-gold: #c6a56a;
+  --slot-gold-bright: #dfc48f;
+  --slot-gold-deep: #8e6e38;
+  --slot-bronze: #5c4527;
+  --slot-ivory: #f1e5d0;
+  --slot-ivory-soft: rgba(241, 229, 208, 0.78);
+
+  --symbol-h: clamp(82px, 12.6vh, 118px);
+  --reel-w: clamp(82px, 15.5vw, 134px);
+  --reel-gap: clamp(8px, 1.4vw, 14px);
+  --cabinet-pad: clamp(14px, 2.2vw, 24px);
+
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  z-index: calc(var(--z-modal) + 20);
+  display: grid;
+  place-items: center;
+  padding: clamp(0.85rem, 3vh, 2rem) clamp(0.75rem, 3vw, 1.5rem);
+  overflow: hidden;
+  /* Solid opaque base from frame 0 so underlying content never shows through */
+  background-color: #171313;
+  opacity: 1;
+  transition: opacity 520ms var(--ease-luxury);
+}
+
+.slot-overlay--exiting {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ---------- Opaque Vintage Burgundy/Maroon Backdrop ---------- */
+
+.slot-overlay__backdrop {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 76% 68% at 50% 44%, #542326 0%, #350d10 44%, #171313 80%, #0a0606 100%);
+}
+
+.slot-overlay__grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    repeating-linear-gradient(
+      45deg,
+      rgba(198, 165, 106, 0.028) 0px,
+      rgba(198, 165, 106, 0.028) 1px,
+      transparent 1px,
+      transparent 34px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      rgba(198, 165, 106, 0.028) 0px,
+      rgba(198, 165, 106, 0.028) 1px,
+      transparent 1px,
+      transparent 34px
+    );
+  pointer-events: none;
+}
+
+.slot-overlay__grain {
+  opacity: 0.075;
+}
+
+.slot-overlay__halo {
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  width: min(760px, 110vw);
+  height: min(640px, 95vh);
+  transform: translate(-50%, -50%) scale(0.92);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(198, 165, 106, 0.14) 0%,
+    rgba(84, 35, 38, 0.18) 38%,
+    transparent 70%
+  );
+  opacity: 0.55;
+  pointer-events: none;
+  transition: transform 900ms var(--ease-luxury), opacity 900ms var(--ease-luxury);
+}
+
+.slot-overlay--jackpot .slot-overlay__halo {
+  transform: translate(-50%, -50%) scale(1.16);
+  opacity: 1;
+  background: radial-gradient(
+    circle,
+    rgba(223, 196, 143, 0.28) 0%,
+    rgba(198, 165, 106, 0.14) 32%,
+    rgba(69, 6, 9, 0.16) 56%,
+    transparent 74%
+  );
+}
+
+/* ---------- Restrained Antique-Gold Particles ---------- */
+
+.slot-particles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.slot-particle {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, #faf3e6 0%, #dfc48f 48%, rgba(198, 165, 106, 0) 100%);
+  opacity: 0;
+  animation: slotParticleDrift var(--p-dur, 1.3s) var(--ease-luxury) var(--p-delay, 0s) forwards;
+}
+
+@keyframes slotParticleDrift {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.4);
+  }
+  20% {
+    opacity: var(--p-opacity, 0.78);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--dx, 0px), var(--dy, -72px), 0) scale(0.15);
+  }
+}
+
+/* ---------- Stage & Machine Container ---------- */
+
+.slot-stage {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(0.85rem, 2vh, 1.35rem);
+  max-width: 100%;
+}
+
+.slot-machine {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform-origin: center center;
+  animation: slotCabinetArrive 520ms var(--ease-luxury) both;
+  transition: transform 110ms var(--ease-luxury);
+}
+
+.slot-machine--thump {
+  transform: translateY(2px);
+}
+
+.slot-overlay--exiting .slot-machine {
+  transform: scale(1.035) translateY(-6px);
+  transition: transform 520ms var(--ease-luxury);
+}
+
+@keyframes slotCabinetArrive {
+  from {
+    opacity: 0;
+    transform: translateY(22px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ---------- Top Arch Marquee Crown ---------- */
+
+.slot-crown {
+  position: relative;
+  z-index: 2;
+  width: calc(var(--reel-w) * 3 + var(--reel-gap) * 2 + var(--cabinet-pad) * 2 - 20px);
+  max-width: calc(100% - 26px);
+  margin-bottom: -10px;
+  padding: 5px;
+  border-radius: 56% 56% 12px 12px / 88% 88% 12px 12px;
+  background: linear-gradient(
+    180deg,
+    #dfc48f 0%,
+    #b69254 18%,
+    #6b502b 52%,
+    #c6a56a 84%,
+    #523c20 100%
+  );
+  box-shadow:
+    0 -2px 24px rgba(198, 165, 106, 0.14),
+    0 12px 26px rgba(0, 0, 0, 0.56);
+}
+
+.slot-crown__bezel {
+  padding: clamp(0.65rem, 1.3vh, 0.95rem) clamp(1rem, 3vw, 1.85rem) clamp(0.55rem, 1vh, 0.78rem);
+  border-radius: 54% 54% 9px 9px / 84% 84% 9px 9px;
+  background:
+    radial-gradient(ellipse 90% 100% at 50% 15%, rgba(84, 35, 38, 0.92) 0%, #350d10 56%, #171313 100%);
+  box-shadow:
+    inset 0 2px 14px rgba(0, 0, 0, 0.65),
+    inset 0 0 0 1px rgba(198, 165, 106, 0.28);
+  text-align: center;
+}
+
+.slot-crown__plate {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.16rem;
+}
+
+.slot-crown__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--font-sans);
+  font-size: clamp(0.5625rem, 0.5rem + 0.25vw, 0.6875rem);
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: rgba(223, 196, 143, 0.78);
+}
+
+.slot-crown__title {
+  font-family: var(--font-display);
+  font-size: clamp(1.15rem, 0.9rem + 1.15vw, 1.65rem);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  background: linear-gradient(180deg, #faf3e6 0%, #dfc48f 48%, #a68245 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.65));
+}
+
+.slot-crown__jewels {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(0.45rem, 1.4vw, 0.85rem);
+  margin-top: clamp(0.42rem, 0.9vh, 0.62rem);
+}
+
+.slot-jewel {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 32%, #9e7d47 0%, #4b3519 72%, #24190c 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(223, 196, 143, 0.34),
+    0 1px 2px rgba(0, 0, 0, 0.65);
+  transition:
+    background 420ms var(--ease-luxury),
+    box-shadow 420ms var(--ease-luxury),
+    transform 420ms var(--ease-luxury);
+}
+
+.slot-jewel--lit {
+  background: radial-gradient(circle at 38% 35%, #fff8eb 0%, #dfc48f 54%, #9b7a42 100%);
+  box-shadow:
+    0 0 8px rgba(223, 196, 143, 0.72),
+    0 0 16px rgba(198, 165, 106, 0.38);
+  transform: scale(1.18);
+}
+
+/* ---------- Main Cabinet Row (Body + Lever) ---------- */
+
+.slot-body-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.slot-cabinet {
+  position: relative;
+  z-index: 3;
+  padding: var(--cabinet-pad);
+  padding-top: calc(var(--cabinet-pad) + 10px);
+  padding-bottom: calc(var(--cabinet-pad) - 2px);
+  border-radius: 18px 18px 22px 22px;
+  background:
+    linear-gradient(
+      145deg,
+      rgba(198, 165, 106, 0.14) 0%,
+      transparent 28%,
+      transparent 72%,
+      rgba(198, 165, 106, 0.08) 100%
+    ),
+    linear-gradient(
+      180deg,
+      #3f1a1c 0%,
+      #2a1214 20%,
+      #1b1212 52%,
+      #241113 84%,
+      #140d0d 100%
+    );
+  border: 2px solid #8e6e38;
+  box-shadow:
+    inset 0 2px 0 rgba(223, 196, 143, 0.36),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.72),
+    inset 0 0 0 1px rgba(198, 165, 106, 0.28),
+    inset 0 16px 40px rgba(0, 0, 0, 0.45),
+    0 26px 68px rgba(0, 0, 0, 0.78),
+    0 8px 26px rgba(53, 13, 16, 0.45);
+}
+
+/* Brushed metallic vertical flank rails */
+.slot-cabinet__rail {
+  position: absolute;
+  top: 28px;
+  bottom: 34px;
+  width: 4px;
+  border-radius: 2px;
+  background: linear-gradient(
+    180deg,
+    rgba(223, 196, 143, 0.14) 0%,
+    rgba(198, 165, 106, 0.62) 28%,
+    rgba(142, 110, 56, 0.25) 58%,
+    rgba(223, 196, 143, 0.48) 86%,
+    rgba(92, 69, 39, 0.18) 100%
+  );
+  opacity: 0.72;
+  pointer-events: none;
+}
+
+.slot-cabinet__rail--left {
+  left: 7px;
+}
+
+.slot-cabinet__rail--right {
+  right: 7px;
+}
+
+.slot-filigree {
+  position: absolute;
+  color: rgba(198, 165, 106, 0.56);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.slot-filigree--tl {
+  top: 9px;
+  left: 10px;
+}
+
+.slot-filigree--tr {
+  top: 9px;
+  right: 10px;
+}
+
+.slot-filigree--bl {
+  bottom: 11px;
+  left: 10px;
+}
+
+.slot-filigree--br {
+  bottom: 11px;
+  right: 10px;
+}
+
+/* ---------- Recessed Reel Window Bay ---------- */
+
+.slot-bay {
+  padding: 5px;
+  border-radius: 14px;
+  background: linear-gradient(
+    180deg,
+    #4c381f 0%,
+    #25180d 35%,
+    #140d09 70%,
+    #5f4726 100%
+  );
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.85),
+    0 2px 0 rgba(223, 196, 143, 0.2);
+}
+
+.slot-bay__brass-rim {
+  padding: 4px;
+  border-radius: 10px;
+  background: linear-gradient(
+    160deg,
+    #dfc48f 0%,
+    #a88446 24%,
+    #5c4527 52%,
+    #c6a56a 78%,
+    #70542c 100%
+  );
+  box-shadow: inset 0 1px 2px rgba(255, 248, 232, 0.45);
+}
+
+.slot-viewport {
+  position: relative;
+  height: calc(var(--symbol-h) * 3);
+  width: calc(var(--reel-w) * 3 + var(--reel-gap) * 2 + 12px);
+  padding: 0 6px;
+  overflow: hidden;
+  border-radius: 7px;
+  background: #0d0809;
+  box-shadow:
+    inset 0 16px 32px rgba(0, 0, 0, 0.9),
+    inset 0 -16px 32px rgba(0, 0, 0, 0.9),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.85);
+}
+
+/* Center Payline Indicator */
+.slot-payline {
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  height: var(--symbol-h);
+  transform: translateY(-50%);
+  pointer-events: none;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.slot-payline::before,
+.slot-payline::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    rgba(223, 196, 143, 0.56) 0%,
+    rgba(198, 165, 106, 0.16) 14%,
+    rgba(198, 165, 106, 0.12) 86%,
+    rgba(223, 196, 143, 0.56) 100%
+  );
+  transition: background 520ms var(--ease-luxury), box-shadow 520ms var(--ease-luxury);
+}
+
+.slot-payline::before {
+  top: 0;
+}
+
+.slot-payline::after {
+  bottom: 0;
+}
+
+.slot-overlay--jackpot .slot-payline::before,
+.slot-overlay--jackpot .slot-payline::after {
+  background: linear-gradient(
+    90deg,
+    rgba(223, 196, 143, 0.88) 0%,
+    rgba(223, 196, 143, 0.44) 50%,
+    rgba(223, 196, 143, 0.88) 100%
+  );
+  box-shadow: 0 0 10px rgba(223, 196, 143, 0.35);
+}
+
+.slot-payline__line {
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    rgba(223, 196, 143, 0.34) 0%,
+    transparent 10%,
+    transparent 90%,
+    rgba(223, 196, 143, 0.34) 100%
+  );
+}
+
+.slot-payline__marker {
+  position: relative;
+  z-index: 2;
+  width: 0;
+  height: 0;
+  border-top: 7px solid transparent;
+  border-bottom: 7px solid transparent;
+  filter: drop-shadow(0 0 4px rgba(198, 165, 106, 0.4));
+}
+
+.slot-payline__marker--left {
+  border-left: 9px solid #dfc48f;
+}
+
+.slot-payline__marker--right {
+  border-right: 9px solid #dfc48f;
+}
+
+/* ---------- Three Cylindrical Vertical Reels ---------- */
+
+.slot-reels {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, var(--reel-w));
+  gap: var(--reel-gap);
+  height: 100%;
+  z-index: 2;
+}
+
+.slot-reel {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 4px;
+  background:
+    linear-gradient(
+      180deg,
+      #140c0d 0%,
+      #271417 20%,
+      #34181b 50%,
+      #271417 80%,
+      #140c0d 100%
+    );
+  box-shadow:
+    inset 1px 0 0 rgba(223, 196, 143, 0.22),
+    inset -1px 0 0 rgba(223, 196, 143, 0.22),
+    0 0 0 1px rgba(142, 110, 56, 0.45);
+  transition: box-shadow 380ms var(--ease-luxury);
+}
+
+.slot-reel--locked {
+  box-shadow:
+    inset 1px 0 0 rgba(223, 196, 143, 0.42),
+    inset -1px 0 0 rgba(223, 196, 143, 0.42),
+    0 0 0 1px rgba(198, 165, 106, 0.65);
+}
+
+.slot-reel--jackpot {
+  background:
+    radial-gradient(ellipse 85% 32% at 50% 50%, rgba(198, 165, 106, 0.22) 0%, transparent 72%),
+    linear-gradient(
+      180deg,
+      #140c0d 0%,
+      #2d1618 20%,
+      #3f181c 50%,
+      #2d1618 80%,
+      #140c0d 100%
+    );
+}
+
+.slot-reel__strip {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: calc(var(--symbol-h) * 30);
+  will-change: transform, filter;
+  transform: translate3d(0, 0, 0);
+}
+
+.slot-reel__cell {
+  width: 100%;
+  height: var(--symbol-h);
+  flex: 0 0 var(--symbol-h);
+  display: grid;
+  place-items: center;
+  position: relative;
+}
+
+.slot-reel__cell::after {
+  content: '';
+  position: absolute;
+  inset-inline: 14%;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(198, 165, 106, 0.14) 50%,
+    transparent 100%
+  );
+}
+
+/* Curved drum shading over each reel */
+.slot-reel__drum-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  background: linear-gradient(
+    180deg,
+    rgba(12, 8, 8, 0.9) 0%,
+    rgba(12, 8, 8, 0.56) 15%,
+    rgba(12, 8, 8, 0.14) 30%,
+    rgba(241, 229, 208, 0.04) 50%,
+    rgba(12, 8, 8, 0.14) 70%,
+    rgba(12, 8, 8, 0.56) 85%,
+    rgba(12, 8, 8, 0.9) 100%
+  );
+}
+
+.slot-reel__side-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  background: linear-gradient(
+    90deg,
+    rgba(10, 6, 6, 0.58) 0%,
+    transparent 18%,
+    transparent 82%,
+    rgba(10, 6, 6, 0.58) 100%
+  );
+}
+
+/* Glass Reflection & Jackpot Inner Bloom */
+.slot-viewport__glass {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 6;
+  background:
+    linear-gradient(
+      118deg,
+      rgba(241, 229, 208, 0.085) 0%,
+      rgba(241, 229, 208, 0.025) 22%,
+      transparent 23%,
+      transparent 66%,
+      rgba(223, 196, 143, 0.03) 76%,
+      transparent 82%
+    );
+}
+
+.slot-viewport__glow {
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  height: var(--symbol-h);
+  transform: translateY(-50%);
+  pointer-events: none;
+  z-index: 4;
+  opacity: 0;
+  background: radial-gradient(
+    ellipse 76% 86% at 50% 50%,
+    rgba(223, 196, 143, 0.26) 0%,
+    rgba(198, 165, 106, 0.1) 52%,
+    transparent 84%
+  );
+  transition: opacity 520ms var(--ease-luxury);
+}
+
+.slot-overlay--jackpot .slot-viewport__glow {
+  opacity: 1;
+}
+
+/* ---------- Reel Symbols ---------- */
+
+.slot-symbol {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+}
+
+.slot-seven-svg {
+  width: clamp(62px, 80%, 88px);
+  height: clamp(66px, 84%, 98px);
+  overflow: visible;
+  transition: transform 380ms var(--ease-luxury), filter 380ms var(--ease-luxury);
+}
+
+.slot-seven-glyph {
+  font-family: var(--font-display);
+  font-size: 74px;
+  font-weight: 800;
+}
+
+.slot-seven-glyph--shadow {
+  fill: rgba(12, 6, 6, 0.85);
+}
+
+.slot-symbol--winning .slot-seven-svg {
+  filter: drop-shadow(0 0 16px rgba(223, 196, 143, 0.78))
+    drop-shadow(0 0 32px rgba(198, 165, 106, 0.34))
+    drop-shadow(0 2px 6px rgba(0, 0, 0, 0.85));
+  animation: slotSevenBloom 760ms var(--ease-luxury) both;
+}
+
+@keyframes slotSevenBloom {
+  0% {
+    transform: scale(1);
+  }
+  42% {
+    transform: scale(1.1);
+  }
+  100% {
+    transform: scale(1.04);
+  }
+}
+
+.slot-bar-plaque {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.34em 0.68em;
+  border-radius: 4px;
+  border: 1.5px solid rgba(198, 165, 106, 0.68);
+  background: linear-gradient(180deg, #2d1416 0%, #170e0f 100%);
+  box-shadow:
+    inset 0 0 0 2px rgba(198, 165, 106, 0.14),
+    0 4px 10px rgba(0, 0, 0, 0.45);
+}
+
+.slot-bar-text {
+  font-family: var(--font-display);
+  font-size: clamp(0.95rem, 1.8vw, 1.25rem);
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--slot-ivory);
+}
+
+.slot-suit-medallion {
+  width: clamp(46px, 58%, 62px);
+  height: clamp(46px, 58%, 62px);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid rgba(198, 165, 106, 0.34);
+  background: radial-gradient(circle at 35% 28%, rgba(84, 35, 38, 0.56) 0%, rgba(23, 19, 19, 0.72) 100%);
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.5);
+}
+
+.slot-symbol--spade {
+  color: #f1e5d0;
+}
+
+.slot-symbol--diamond {
+  color: #dfc48f;
+}
+
+.slot-symbol--club {
+  color: #d8ccb8;
+}
+
+.slot-symbol--heart {
+  color: #b46c6d;
+}
+
+.slot-num-glyph {
+  font-family: var(--font-display);
+  font-size: clamp(2.15rem, 4.4vw, 3.1rem);
+  font-weight: 700;
+  color: rgba(241, 229, 208, 0.86);
+  text-shadow: 0 3px 8px rgba(0, 0, 0, 0.65);
+}
+
+/* ---------- Lower Engraved Brass Plaque & Jackpot Reveal ---------- */
+
+.slot-plaque {
+  margin-top: clamp(0.75rem, 1.6vh, 1.15rem);
+  padding: 2px;
+  border-radius: 10px;
+  background: linear-gradient(
+    90deg,
+    rgba(142, 110, 56, 0.55) 0%,
+    rgba(223, 196, 143, 0.72) 50%,
+    rgba(142, 110, 56, 0.55) 100%
+  );
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+  transition: box-shadow 520ms var(--ease-luxury);
+}
+
+.slot-plaque--jackpot {
+  box-shadow:
+    0 0 28px rgba(223, 196, 143, 0.34),
+    0 0 56px rgba(198, 165, 106, 0.14),
+    0 10px 28px rgba(0, 0, 0, 0.78);
+}
+
+.slot-plaque__inner {
+  min-height: clamp(60px, 8.5vh, 76px);
+  display: grid;
+  place-items: center;
+  padding: 0.65rem 1.25rem;
+  border-radius: 8px;
+  background:
+    radial-gradient(ellipse 80% 100% at 50% 0%, rgba(84, 35, 38, 0.72) 0%, #240d0f 65%, #171313 100%);
+  box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.72);
+  text-align: center;
+}
+
+.slot-status-idle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.slot-status-label {
+  font-family: var(--font-sans);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(241, 229, 208, 0.66);
+}
+
+.slot-status-pips {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.slot-status-pip {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1px solid rgba(198, 165, 106, 0.46);
+  background: rgba(23, 19, 19, 0.8);
+  transition: background-color 220ms var(--ease-luxury), box-shadow 220ms var(--ease-luxury);
+}
+
+.slot-status-pip--locked {
+  background: #dfc48f;
+  border-color: #faf3e6;
+  box-shadow: 0 0 8px rgba(223, 196, 143, 0.65);
+}
+
+.slot-jackpot-reveal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.08rem;
+  animation: slotJackpotReveal 340ms var(--ease-luxury) both;
+}
+
+@keyframes slotJackpotReveal {
+  from {
+    opacity: 0;
+    transform: translateY(5px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.slot-jackpot-code {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-sans);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  color: var(--slot-gold-bright);
+}
+
+.slot-jackpot-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.4rem, 1.12rem + 1.2vw, 1.98rem);
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  line-height: 1.08;
+  background: linear-gradient(
+    110deg,
+    #dfc48f 0%,
+    #fff8eb 32%,
+    #f1e5d0 52%,
+    #c6a56a 76%,
+    #fff8eb 100%
+  );
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 12px rgba(223, 196, 143, 0.34))
+    drop-shadow(0 2px 8px rgba(0, 0, 0, 0.78));
+  animation: slotGoldSheen 1.25s var(--ease-luxury) both;
+}
+
+@keyframes slotGoldSheen {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0% 0;
+  }
+}
+
+.slot-jackpot-sub {
+  font-family: var(--font-editorial);
+  font-style: italic;
+  font-size: 0.92rem;
+  letter-spacing: 0.06em;
+  color: var(--slot-ivory-soft);
+}
+
+/* ---------- Coin Tray Base ---------- */
+
+.slot-tray {
+  margin-top: clamp(0.6rem, 1.2vh, 0.85rem);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.slot-tray__lip {
+  width: 72%;
+  height: 4px;
+  border-radius: 3px 3px 0 0;
+  background: linear-gradient(
+    90deg,
+    rgba(92, 69, 39, 0.35) 0%,
+    rgba(223, 196, 143, 0.65) 50%,
+    rgba(92, 69, 39, 0.35) 100%
+  );
+}
+
+.slot-tray__well {
+  width: 78%;
+  height: 11px;
+  border-radius: 0 0 8px 8px;
+  background: linear-gradient(180deg, #0b0707 0%, #241715 72%, #3a2a19 100%);
+  border: 1px solid rgba(198, 165, 106, 0.25);
+  border-top: 0;
+  box-shadow: inset 0 4px 8px rgba(0, 0, 0, 0.85);
+}
+
+/* ---------- Traditional Mechanical Lever ---------- */
+
+.slot-lever {
+  position: relative;
+  width: 44px;
+  height: 206px;
+  margin-left: -4px;
+  display: flex;
+  align-items: center;
+  z-index: 2;
+}
+
+.slot-lever__mount {
+  position: relative;
+  width: 24px;
+  height: 62px;
+  border-radius: 0 10px 10px 0;
+  background: linear-gradient(180deg, #c6a56a 0%, #6b502b 26%, #261611 54%, #8e6e38 82%, #4a351b 100%);
+  border: 1px solid rgba(223, 196, 143, 0.42);
+  border-left: 0;
+  box-shadow:
+    inset 0 2px 4px rgba(255, 248, 232, 0.26),
+    4px 6px 14px rgba(0, 0, 0, 0.58);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 4px;
+}
+
+.slot-lever__collar {
+  width: 10px;
+  height: 28px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #1b1210 0%, #4b3822 50%, #1b1210 100%);
+  box-shadow: inset 0 0 4px rgba(0, 0, 0, 0.85);
+}
+
+.slot-lever__shaft-wrap {
+  position: absolute;
+  left: 16px;
+  bottom: 50%;
+  width: 28px;
+  height: 112px;
+  transform-origin: center bottom;
+  transition: transform 340ms cubic-bezier(0.36, 0, 0.24, 1);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.slot-lever__shaft {
+  width: 8px;
+  height: 86px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #5e4727 0%, #dfc48f 38%, #9b7a42 74%, #3d2c17 100%);
+  box-shadow: 3px 4px 10px rgba(0, 0, 0, 0.52);
+}
+
+.slot-lever__knob {
+  position: absolute;
+  top: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 34% 28%, rgba(241, 229, 208, 0.65) 0%, rgba(138, 32, 38, 0.92) 32%, #450609 68%, #1d0809 100%);
+  border: 1.5px solid #c6a56a;
+  box-shadow:
+    inset -2px -3px 6px rgba(0, 0, 0, 0.65),
+    0 5px 14px rgba(0, 0, 0, 0.62);
+  transition: transform 340ms cubic-bezier(0.36, 0, 0.24, 1);
+}
+
+.slot-lever--pulled .slot-lever__shaft-wrap {
+  transform: scaleY(-0.88) translateY(-10px);
+}
+
+.slot-lever--pulled .slot-lever__knob {
+  transform: scaleY(-1.14);
+}
+
+/* Contact Shadow */
+.slot-machine__shadow {
+  width: 82%;
+  height: 22px;
+  margin-top: -6px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.68) 0%, transparent 72%);
+  pointer-events: none;
+}
+
+/* ---------- Discreet Skip Control ---------- */
+
+.slot-skip {
+  padding: 0.42rem 0.95rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(198, 165, 106, 0.28);
+  background: rgba(23, 19, 19, 0.56);
+  color: rgba(241, 229, 208, 0.68);
+  font-family: var(--font-sans);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  backdrop-filter: blur(8px);
+  transition: color var(--transition-fast), border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.slot-skip:hover {
+  color: var(--slot-gold-bright);
+  border-color: rgba(223, 196, 143, 0.62);
+  background: rgba(53, 13, 16, 0.72);
+}
+
+/* ---------- Responsive Tuning ---------- */
+
+@media (max-width: 720px) {
+  .slot-overlay {
+    --symbol-h: clamp(74px, 11.2vh, 96px);
+    --reel-w: clamp(76px, 21vw, 108px);
+    --reel-gap: 8px;
+    --cabinet-pad: 14px;
+  }
+
+  .slot-lever {
+    width: 32px;
+    height: 158px;
+  }
+
+  .slot-lever__mount {
+    width: 18px;
+    height: 48px;
+  }
+
+  .slot-lever__collar {
+    width: 7px;
+    height: 20px;
+  }
+
+  .slot-lever__shaft-wrap {
+    left: 11px;
+    height: 86px;
+    width: 22px;
+  }
+
+  .slot-lever__shaft {
+    width: 6px;
+    height: 66px;
+  }
+
+  .slot-lever__knob {
+    width: 22px;
+    height: 22px;
+  }
+}
+
+@media (max-width: 480px) {
+  .slot-overlay {
+    --symbol-h: clamp(68px, 10.6vh, 84px);
+    --reel-w: clamp(70px, 22.8vw, 90px);
+    --reel-gap: 6px;
+    --cabinet-pad: 11px;
+  }
+
+  .slot-crown {
+    max-width: calc(100% - 14px);
+  }
+
+  .slot-lever {
+    display: none;
+  }
+
+  .slot-filigree {
+    width: 18px;
+    height: 18px;
+  }
+
+  .slot-suit-medallion {
+    width: 42px;
+    height: 42px;
+  }
+
+  .slot-bar-text {
+    font-size: 0.85rem;
+  }
+}
+
+@media (max-height: 620px) {
+  .slot-overlay {
+    --symbol-h: 64px;
+    --cabinet-pad: 12px;
+  }
+
+  .slot-crown__bezel {
+    padding-block: 0.45rem;
+  }
+
+  .slot-plaque__inner {
+    min-height: 52px;
+    padding-block: 0.42rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slot-overlay,
+  .slot-machine,
+  .slot-particle,
+  .slot-seven-svg,
+  .slot-jackpot-reveal,
+  .slot-jackpot-title {
+    animation: none !important;
+    transition: none !important;
+  }
+}

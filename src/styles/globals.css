@@ -33,6 +33,25 @@ body {
   flex-direction: column;
 }
 
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Immediately hide underlying page & Events grid while slot transition covers viewport */
+.app-shell--covered {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+html.slot-transition-lock,
+html.slot-transition-lock body {
+  overflow: hidden !important;
+  overscroll-behavior: none;
+}
+
 main {
   flex: 1;
 }

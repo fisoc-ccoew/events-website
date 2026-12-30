@@ -4,6 +4,7 @@ import { motion } from 'motion/react';
 import { ArrowDownRight } from 'lucide-react';
 import { CLUB_INFO } from '../../data/events';
 import { heroStagger, LUXURY_EASE } from '../../lib/motion';
+import { useEventsTransition } from '../transitions/eventsTransition';
 import { Button } from '../ui/Button';
 import { GuillocheRing, PokerChipEmblem, VintageDie } from '../ui/CasinoMotifs';
 import { SuitGlyph } from '../ui/SuitGlyph';
@@ -25,6 +26,7 @@ export function Hero() {
   const rafRef = useRef<number | null>(null);
   const targetTiltRef = useRef({ x: 0, y: 0 });
   const reduceMotionRef = useRef(false);
+  const { triggerEventsTransition } = useEventsTransition();
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -115,7 +117,7 @@ export function Hero() {
             <Button
               variant="primary"
               size="lg"
-              onClick={() => scrollToSection('events')}
+              onClick={triggerEventsTransition}
             >
               <span>Explore Events</span>
               <ArrowDownRight size={18} />

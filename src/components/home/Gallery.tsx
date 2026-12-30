@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ChevronLeft, ChevronRight, ImageIcon, Maximize2, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Maximize2, X } from 'lucide-react';
 import { GALLERY_ITEMS } from '../../data/events';
 import { useScrollReveal } from '../../hooks/useScrollReveal';
 import { modalBackdrop, modalPanel } from '../../lib/motion';
@@ -56,7 +56,7 @@ export function Gallery() {
           id="gallery-heading"
           eyebrow="From The Archive"
           title="Moments From Past Editions"
-          description="Curated archive slots ready for verified photographs from previous FiSOC flagship events. Select any frame to inspect it in the lightbox view."
+          description="Trading floors, team games and full houses. Select any photograph to view it in full."
           align="center"
           suit="heart"
         />
@@ -66,13 +66,7 @@ export function Gallery() {
             <button
               key={item.id}
               type="button"
-              className={`gallery-tile ${
-                item.aspect === 'wide'
-                  ? 'gallery-tile--wide'
-                  : item.aspect === 'tall'
-                    ? 'gallery-tile--tall'
-                    : ''
-              }`}
+              className={`gallery-tile gallery-tile--${item.aspect}`}
               onClick={() => setActiveIndex(idx)}
               aria-label={`Open ${item.label} in lightbox`}
             >
@@ -81,7 +75,20 @@ export function Gallery() {
               </span>
 
               {item.src ? (
-                <img src={item.src} alt={item.label} className="gallery-tile__img" loading="lazy" />
+                <>
+                  <img
+                    src={item.src}
+                    alt={item.alt}
+                    className="gallery-tile__img"
+                    style={{ objectPosition: item.focus }}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <span className="gallery-tile__overlay">
+                    <span className="gallery-tile__event">{item.subtitle}</span>
+                    <span className="gallery-tile__title">{item.label}</span>
+                  </span>
+                </>
               ) : (
                 <div className="gallery-tile__placeholder">
                   <div className="gallery-tile__top">
@@ -98,16 +105,6 @@ export function Gallery() {
           ))}
         </div>
 
-        <div className="gallery__footnote">
-          <span className="placeholder-tag">
-            <ImageIcon size={12} />
-            Replace Placeholders
-          </span>
-          <span>
-            Drop compressed event photos into <code>public/assets/events/</code> and set each{' '}
-            <code>src</code> in <code>src/data/events.ts</code>.
-          </span>
-        </div>
       </div>
 
       <AnimatePresence>
@@ -142,7 +139,7 @@ export function Gallery() {
 
               <div className="lightbox__media">
                 {activeItem.src ? (
-                  <img src={activeItem.src} alt={activeItem.label} />
+                  <img src={activeItem.src} alt={activeItem.alt} />
                 ) : (
                   <>
                     <span className="lightbox__placeholder-suit">
@@ -158,8 +155,7 @@ export function Gallery() {
                 <div>
                   <h3 className="lightbox__title">{activeItem.label}</h3>
                   <p className="lightbox__sub tabular-nums">
-                    Frame {(activeIndex ?? 0) + 1} of {GALLERY_ITEMS.length} &middot; Use arrow keys
-                    or Escape
+                    {activeItem.subtitle} &middot; {(activeIndex ?? 0) + 1} of {GALLERY_ITEMS.length} 
                   </p>
                 </div>
                 <div className="lightbox__controls">

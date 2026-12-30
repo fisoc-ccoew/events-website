@@ -1,6 +1,10 @@
+
+
+import type { MouseEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowUpRight, Globe, Mail, MapPin, Phone } from 'lucide-react';
 import { CLUB_INFO } from '../../data/events';
+import { useEventsTransition } from '../transitions/eventsTransition';
 import { LedgerDivider } from '../ui/CasinoMotifs';
 import { SuitGlyph } from '../ui/SuitGlyph';
 import { WaxSeal } from '../ui/WaxSeal';
@@ -52,6 +56,7 @@ function LinkedInIcon({ size = 15 }: { size?: number }) {
 export function Footer() {
   const location = useLocation();
   const navigate = useNavigate();
+  const { triggerEventsTransition } = useEventsTransition();
 
   const goToSection = (sectionId: string) => {
     if (location.pathname === '/') {
@@ -60,6 +65,16 @@ export function Footer() {
     }
     navigate(`/#${sectionId}`);
   };
+
+  const handleEventsClick = (e: MouseEvent<HTMLAnchorElement>) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+      return;
+    }
+    e.preventDefault();
+    triggerEventsTransition();
+  };
+
+
 
   return (
     <footer id="contact" className="footer">
@@ -91,7 +106,6 @@ export function Footer() {
             <ul className="footer__list">
               {[
                 { label: 'Home', id: 'home' },
-                { label: 'Events', id: 'events' },
                 { label: 'About FiSOC', id: 'about' },
                 { label: 'Gallery', id: 'gallery' },
               ].map((item) => (
@@ -110,7 +124,21 @@ export function Footer() {
                 </li>
               ))}
               <li>
-                <Link to="/events" className="footer__link">
+                <Link
+                  to="/events"
+                  className="footer__link"
+                  onClick={handleEventsClick}
+                >
+                  <SuitGlyph suit="diamond" size={10} />
+                  <span>Events</span>
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/events"
+                  className="footer__link"
+                  onClick={handleEventsClick}
+                >
                   <SuitGlyph suit="diamond" size={10} />
                   <span>All Events Directory</span>
                 </Link>

@@ -1,8 +1,30 @@
 import { useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { MotionConfig } from 'motion/react';
+import { EventsTransitionProvider } from '../transitions/EventsTransitionContext';
+import { useEventsTransition } from '../transitions/eventsTransition';
 import { Footer } from './Footer';
 import { Navbar } from './Navbar';
+
+function LayoutContent() {
+  const { isCovering } = useEventsTransition();
+
+  return (
+    <div
+      className={`app-shell ${isCovering ? 'app-shell--covered' : ''}`}
+      aria-hidden={isCovering || undefined}
+    >
+      <a href="#main-content" className="skip-link">
+        Skip to main content
+      </a>
+      <Navbar />
+      <main id="main-content">
+        <Outlet />
+      </main>
+      <Footer />
+    </div>
+  );
+}
 
 export function RootLayout() {
   const { pathname, hash } = useLocation();
@@ -24,14 +46,9 @@ export function RootLayout() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <a href="#main-content" className="skip-link">
-        Skip to main content
-      </a>
-      <Navbar />
-      <main id="main-content">
-        <Outlet />
-      </main>
-      <Footer />
+      <EventsTransitionProvider>
+        <LayoutContent />
+      </EventsTransitionProvider>
     </MotionConfig>
   );
 }
