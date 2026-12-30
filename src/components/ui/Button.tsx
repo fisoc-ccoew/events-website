@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import type { ButtonHTMLAttributes, MouseEventHandler, ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import './Button.css';
 
@@ -15,7 +15,7 @@ interface SharedProps {
 
 type ButtonProps =
   | (SharedProps & ButtonHTMLAttributes<HTMLButtonElement> & { to?: never; href?: never })
-  | (SharedProps & { to: string; onClick?: () => void; href?: never })
+  | (SharedProps & { to: string; onClick?: MouseEventHandler<HTMLAnchorElement>; href?: never })
   | (SharedProps & { href: string; target?: string; rel?: string; to?: never });
 
 export function Button({
