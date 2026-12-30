@@ -20,6 +20,8 @@ export interface InvitationEnvelopeProps {
   isOpen?: boolean;
   /** Automatically play the cinematic exit and dismiss after accepting. */
   autoDismissOnAccept?: boolean;
+  /** Callback invoked when the visitor opens the sealed invitation envelope. */
+  onOpen?: () => void;
   /** Isolated callback invoked when the visitor clicks "ACCEPT INVITATION". */
   onAccept?: () => void;
   /** Callback invoked when the visitor skips the intro (button or Escape key). */
@@ -240,6 +242,7 @@ function FiSOCWaxSeal({
 export function InvitationEnvelope({
   isOpen = true,
   autoDismissOnAccept = true,
+  onOpen,
   onAccept,
   onSkip,
   onDismiss,
@@ -403,6 +406,7 @@ export function InvitationEnvelope({
   const handleOpenEnvelope = useCallback(() => {
     if (stage !== 'sealed') return;
     clearTimers();
+    onOpen?.();
 
     if (prefersReducedMotion) {
       setStage('revealed');
@@ -422,7 +426,7 @@ export function InvitationEnvelope({
         setStage('revealed');
       }, 1180),
     );
-  }, [clearTimers, prefersReducedMotion, stage]);
+  }, [clearTimers, onOpen, prefersReducedMotion, stage]);
 
   const handleAcceptInvitation = useCallback(() => {
     if (stage !== 'revealed') return;
