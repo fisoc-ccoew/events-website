@@ -1,0 +1,375 @@
+/* ==========================================================================
+   FiSOC Floating Background Music Control — Black & Gold Luxury Aesthetic
+   All classes are strictly scoped under `.fi-music*` to stay isolated.
+   ========================================================================== */
+
+.fi-music {
+  position: fixed;
+  right: max(1.25rem, env(safe-area-inset-right));
+  bottom: max(1.25rem, env(safe-area-inset-bottom));
+  z-index: 160;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.7rem;
+  pointer-events: none;
+}
+
+.fi-music > * {
+  pointer-events: auto;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Floating Speaker Trigger Medallion                                         */
+/* -------------------------------------------------------------------------- */
+
+.fi-music__trigger {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(198, 165, 106, 0.44);
+  background:
+    radial-gradient(circle at 32% 24%, rgba(56, 41, 34, 0.88) 0%, rgba(16, 12, 12, 0.94) 68%);
+  color: var(--color-gold-bright);
+  box-shadow:
+    inset 0 0 0 1px rgba(223, 196, 143, 0.08),
+    0 10px 26px rgba(0, 0, 0, 0.42);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition:
+    border-color var(--transition-fast),
+    color var(--transition-fast),
+    box-shadow var(--transition-base),
+    transform var(--transition-fast);
+}
+
+.fi-music__trigger::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 1px solid rgba(198, 165, 106, 0.28);
+  opacity: 0;
+  transform: scale(0.94);
+  pointer-events: none;
+  transition:
+    opacity var(--transition-base),
+    transform var(--transition-base);
+}
+
+.fi-music__trigger.is-playing::before {
+  animation: fi-music-breath 3.8s ease-in-out infinite;
+}
+
+.fi-music__trigger.is-muted {
+  color: rgba(241, 229, 208, 0.62);
+  border-color: rgba(198, 165, 106, 0.28);
+}
+
+.fi-music__trigger:hover,
+.fi-music__trigger.is-open {
+  border-color: var(--color-gold-bright);
+  color: var(--color-gold-bright);
+  box-shadow:
+    inset 0 0 0 1px rgba(223, 196, 143, 0.16),
+    0 0 20px rgba(198, 165, 106, 0.22),
+    0 12px 28px rgba(0, 0, 0, 0.48);
+  transform: translateY(-1px);
+}
+
+.fi-music__trigger:active {
+  transform: translateY(0) scale(0.96);
+}
+
+.fi-music__trigger:focus-visible {
+  outline: 2px solid var(--color-gold-bright);
+  outline-offset: 3px;
+}
+
+@keyframes fi-music-breath {
+  0%,
+  100% {
+    opacity: 0.12;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 0.42;
+    transform: scale(1.04);
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Compact Black-and-Gold Popover                                             */
+/* -------------------------------------------------------------------------- */
+
+.fi-music__popover {
+  position: relative;
+  width: min(226px, calc(100vw - 2rem));
+  padding: 0.85rem 0.95rem 0.9rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(198, 165, 106, 0.38);
+  background:
+    radial-gradient(circle at 14% 0%, rgba(111, 23, 27, 0.22) 0%, transparent 56%),
+    linear-gradient(168deg, rgba(24, 18, 18, 0.96) 0%, rgba(13, 10, 10, 0.97) 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(223, 196, 143, 0.07),
+    0 18px 40px rgba(0, 0, 0, 0.56);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  transform-origin: bottom right;
+}
+
+.fi-music__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.fi-music__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  font-family: var(--font-sans);
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-gold);
+}
+
+.fi-music__pip {
+  opacity: 0.85;
+  flex-shrink: 0;
+}
+
+.fi-music__meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.fi-music__muted-tag {
+  font-family: var(--font-sans);
+  font-size: 0.6rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(241, 229, 208, 0.52);
+}
+
+.fi-music__percent {
+  min-width: 2.4rem;
+  text-align: right;
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--color-parchment);
+  transition: color var(--transition-fast);
+}
+
+.fi-music__percent.is-muted {
+  color: rgba(241, 229, 208, 0.5);
+}
+
+.fi-music__rule {
+  height: 1px;
+  margin-block: 0.6rem 0.72rem;
+  background: linear-gradient(
+    90deg,
+    rgba(198, 165, 106, 0.42) 0%,
+    rgba(198, 165, 106, 0.14) 75%,
+    transparent 100%
+  );
+}
+
+.fi-music__controls {
+  display: flex;
+  align-items: center;
+  gap: 0.68rem;
+}
+
+.fi-music__mute-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(198, 165, 106, 0.34);
+  background: rgba(198, 165, 106, 0.08);
+  color: var(--color-gold-bright);
+  transition:
+    border-color var(--transition-fast),
+    background-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.fi-music__mute-btn:hover {
+  border-color: var(--color-gold-bright);
+  background: rgba(198, 165, 106, 0.16);
+}
+
+.fi-music__mute-btn.is-muted {
+  border-color: rgba(241, 229, 208, 0.18);
+  background: rgba(241, 229, 208, 0.04);
+  color: rgba(241, 229, 208, 0.58);
+}
+
+.fi-music__mute-btn.is-muted:hover {
+  border-color: var(--color-gold);
+  color: var(--color-gold-bright);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Custom Antique-Gold Volume Range Slider                                    */
+/* -------------------------------------------------------------------------- */
+
+.fi-music__slider-wrap {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+}
+
+.fi-music__slider {
+  --fi-music-fill: 25%;
+  width: 100%;
+  height: 24px;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.fi-music__slider::-webkit-slider-runnable-track {
+  height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    var(--color-gold) 0%,
+    var(--color-gold-bright) var(--fi-music-fill),
+    rgba(241, 229, 208, 0.16) var(--fi-music-fill),
+    rgba(241, 229, 208, 0.16) 100%
+  );
+}
+
+.fi-music__slider.is-muted::-webkit-slider-runnable-track {
+  background: linear-gradient(
+    to right,
+    rgba(198, 165, 106, 0.36) 0%,
+    rgba(198, 165, 106, 0.36) var(--fi-music-fill),
+    rgba(241, 229, 208, 0.12) var(--fi-music-fill),
+    rgba(241, 229, 208, 0.12) 100%
+  );
+}
+
+.fi-music__slider::-webkit-slider-thumb {
+  width: 13px;
+  height: 13px;
+  margin-top: -5px;
+  border-radius: 50%;
+  border: 1.5px solid var(--color-charcoal);
+  background: radial-gradient(circle at 35% 30%, #f5e2ba 0%, var(--color-gold) 65%, var(--color-gold-deep) 100%);
+  box-shadow: 0 0 0 1px rgba(223, 196, 143, 0.5), 0 2px 6px rgba(0, 0, 0, 0.45);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.fi-music__slider:hover::-webkit-slider-thumb {
+  transform: scale(1.12);
+  box-shadow: 0 0 0 2px rgba(223, 196, 143, 0.45), 0 0 10px rgba(198, 165, 106, 0.35);
+}
+
+.fi-music__slider.is-muted::-webkit-slider-thumb {
+  background: linear-gradient(145deg, #8e7e67 0%, #5b5044 100%);
+  box-shadow: 0 0 0 1px rgba(241, 229, 208, 0.24), 0 2px 6px rgba(0, 0, 0, 0.4);
+}
+
+.fi-music__slider::-moz-range-track {
+  height: 3px;
+  border-radius: 999px;
+  border: none;
+  background: rgba(241, 229, 208, 0.16);
+}
+
+.fi-music__slider::-moz-range-progress {
+  height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--color-gold), var(--color-gold-bright));
+}
+
+.fi-music__slider.is-muted::-moz-range-progress {
+  background: rgba(198, 165, 106, 0.36);
+}
+
+.fi-music__slider::-moz-range-thumb {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  border: 1.5px solid var(--color-charcoal);
+  background: radial-gradient(circle at 35% 30%, #f5e2ba 0%, var(--color-gold) 65%, var(--color-gold-deep) 100%);
+  box-shadow: 0 0 0 1px rgba(223, 196, 143, 0.5), 0 2px 6px rgba(0, 0, 0, 0.45);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.fi-music__slider.is-muted::-moz-range-thumb {
+  background: linear-gradient(145deg, #8e7e67 0%, #5b5044 100%);
+  box-shadow: 0 0 0 1px rgba(241, 229, 208, 0.24), 0 2px 6px rgba(0, 0, 0, 0.4);
+}
+
+.fi-music__slider:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 2px;
+  border-radius: var(--radius-xs);
+}
+
+.fi-music__note {
+  margin-top: 0.62rem;
+  font-family: var(--font-editorial);
+  font-size: 0.72rem;
+  font-style: italic;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+  color: rgba(241, 229, 208, 0.56);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Mobile & Reduced Motion                                                    */
+/* -------------------------------------------------------------------------- */
+
+@media (max-width: 640px) {
+  .fi-music {
+    right: max(1rem, env(safe-area-inset-right));
+    bottom: max(1rem, env(safe-area-inset-bottom));
+    gap: 0.6rem;
+  }
+
+  .fi-music__popover {
+    width: min(216px, calc(100vw - 2rem));
+    padding: 0.8rem 0.9rem 0.85rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fi-music__trigger::before {
+    animation: none !important;
+    opacity: 0;
+  }
+
+  .fi-music__trigger:hover,
+  .fi-music__slider:hover::-webkit-slider-thumb {
+    transform: none;
+  }
+}

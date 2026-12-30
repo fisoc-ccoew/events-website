@@ -1,5 +1,8 @@
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { RouterProvider } from 'react-router-dom';
+import { BackgroundMusicProvider } from '../components/audio/BackgroundMusicContext';
+import { useBackgroundMusic } from '../components/audio/backgroundMusic';
+import { MusicControl } from '../components/audio/MusicControl';
 import { InvitationEnvelope } from '../components/invitation/InvitationEnvelope';
 import { LoadingState } from '../components/ui/LoadingState';
 import { router } from './router';
@@ -23,7 +26,8 @@ function persistInvitationDismissed(): void {
   }
 }
 
-export function App() {
+function AppContent() {
+  const { startMusic } = useBackgroundMusic();
   const [showInvitation, setShowInvitation] = useState(() => !hasDismissedInvitation());
   const [isRevealing, setIsRevealing] = useState(false);
   const revealTimerRef = useRef<number | null>(null);
@@ -48,6 +52,15 @@ export function App() {
     }, 980);
   }, []);
 
+  const handleInvitationOpen = useCallback(() => {
+    startMusic();
+  }, [startMusic]);
+
+  const handleInvitationAccept = useCallback(() => {
+    startMusic();
+    startHomepageReveal();
+  }, [startHomepageReveal, startMusic]);
+
   const handleInvitationDismiss = useCallback(() => {
     persistInvitationDismissed();
     setShowInvitation(false);
@@ -61,14 +74,25 @@ export function App() {
         </Suspense>
       </div>
 
+      <MusicControl />
+
       <InvitationEnvelope
         isOpen={showInvitation}
         autoDismissOnAccept
-        onAccept={startHomepageReveal}
+        onOpen={handleInvitationOpen}
+        onAccept={handleInvitationAccept}
         onSkip={startHomepageReveal}
         onDismiss={handleInvitationDismiss}
       />
     </>
+  );
+}
+
+export function App() {
+  return (
+    <BackgroundMusicProvider>
+      <AppContent />
+    </BackgroundMusicProvider>
   );
 }
 
