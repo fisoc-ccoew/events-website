@@ -149,55 +149,88 @@ export function EventDetailsContent({ event, relatedEvents }: EventDetailsConten
                   <span>Rules &amp; Guidelines</span>
                 </h2>
                 <ul className="detail-rules">
-                  {event.rules.map((rule) => (
-                    <li key={rule} className="detail-rules__item">
-                      <span className="detail-rules__marker" aria-hidden="true">
-                        <SuitGlyph suit="diamond" size={10} />
-                      </span>
-                      <span>{rule}</span>
-                    </li>
-                  ))}
+                  {event.rules.map((rule) => {
+                    const feeMatch = /^(Registration fee|Entry fee):[^;.]+/i.exec(rule);
+                    return (
+                      <li key={rule} className="detail-rules__item">
+                        <span className="detail-rules__marker" aria-hidden="true">
+                          <SuitGlyph suit="diamond" size={10} />
+                        </span>
+                        <span>
+                          {feeMatch ? (
+                            <>
+                              <span className="font-semibold" style={{ fontWeight: 600 }}>
+                                {feeMatch[0]}
+                              </span>
+                              {rule.slice(feeMatch[0].length)}
+                            </>
+                          ) : (
+                            rule
+                          )}
+                        </span>
+                      </li>
+                    );
+                  })}
                 </ul>
               </CardFrame>
             </motion.div>
 
-            <motion.div
-              variants={revealItem}
-              initial="hidden"
-              whileInView="visible"
-              viewport={VIEWPORT_ONCE}
-              transition={{ duration: 0.52, ease: LUXURY_EASE, delay: 0.1 }}
-            >
-              <CardFrame variant="parchment" padding="md" as="section" className="detail-block-frame">
-                <h2 id="event-gallery-heading" className="detail-block__title">
-                  <ImageIcon size={18} aria-hidden="true" />
-                  <span>Event Gallery Slots</span>
-                </h2>
-                <div className="detail-gallery">
-                  {event.gallery.map((slot) => (
-                    <div key={slot} className="detail-gallery__slot">
-                      <SuitGlyph suit={event.suit} size={22} />
-                      <span>{slot}</span>
-                    </div>
-                  ))}
-                </div>
-              </CardFrame>
-            </motion.div>
+            {event.slug !== 'mini-games' && (
+              <motion.div
+                variants={revealItem}
+                initial="hidden"
+                whileInView="visible"
+                viewport={VIEWPORT_ONCE}
+                transition={{ duration: 0.52, ease: LUXURY_EASE, delay: 0.1 }}
+              >
+                <CardFrame variant="parchment" padding="md" as="section" className="detail-block-frame">
+                  <h2 id="event-gallery-heading" className="detail-block__title">
+                    <ImageIcon size={18} aria-hidden="true" />
+                    <span>Event Gallery Slots</span>
+                  </h2>
+                  <div className="detail-gallery">
+                    {event.gallery.map((slot, idx) =>
+                      slot.startsWith('/') ? (
+                        <div
+                          key={slot}
+                          className="detail-gallery__slot"
+                          style={{ padding: 0, overflow: 'hidden', borderStyle: 'solid' }}
+                        >
+                          <img
+                            src={slot}
+                            alt={`${event.title} gallery photo ${idx + 1}`}
+                            loading="lazy"
+                            style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                          />
+                        </div>
+                      ) : (
+                        <div key={slot} className="detail-gallery__slot">
+                          <SuitGlyph suit={event.suit} size={22} />
+                          <span>{slot}</span>
+                        </div>
+                      ),
+                    )}
+                  </div>
+                </CardFrame>
+              </motion.div>
+            )}
           </div>
 
           <aside className="event-detail__sidebar" aria-label="Registration and contact">
-            <RegistrationCTA event={event} />
+            {event.slug !== 'mini-games' && <RegistrationCTA event={event} />}
 
             <CardFrame variant="parchment" padding="sm">
               <p className="sidebar-card__heading">
                 <Trophy size={13} className="sidebar-card__icon" />
-                Prize Pool
+                {event.slug === 'mini-games' ? 'Prizes' : 'Prize Pool'}
               </p>
               <p className="sidebar-card__value">{event.prizePool}</p>
-              <p className="sidebar-card__sub">
-                Official cash/goodie pool will be updated once confirmed in{' '}
-                <code>src/data/events.ts</code>.
-              </p>
+              {event.isPlaceholder && (
+                <p className="sidebar-card__sub">
+                  Official cash/goodie pool will be updated once confirmed in{' '}
+                  <code>src/data/events.ts</code>.
+                </p>
+              )}
             </CardFrame>
 
             <CardFrame variant="parchment" padding="sm">
@@ -205,10 +238,21 @@ export function EventDetailsContent({ event, relatedEvents }: EventDetailsConten
                 <UserCheck size={13} className="sidebar-card__icon" />
                 Event Contact / SPOC
               </p>
-              <p className="sidebar-card__value">{event.spoc}</p>
-              <p className="sidebar-card__sub">
-                Add verified student coordinator name, phone, or email before launch.
-              </p>
+              <div className="sidebar-card__value">
+                {event.spoc.split(',').map((contact) => {
+                  const trimmed = contact.trim();
+                  return (
+                    <span key={trimmed} style={{ display: 'block' }}>
+                      {trimmed}
+                    </span>
+                  );
+                })}
+              </div>
+              {event.isPlaceholder && (
+                <p className="sidebar-card__sub">
+                  Add verified student coordinator name, phone, or email before launch.
+                </p>
+              )}
             </CardFrame>
           </aside>
         </div>
