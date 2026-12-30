@@ -1,14 +1,18 @@
-import { useMemo, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
+import { motion } from 'motion/react';
 import { Search } from 'lucide-react';
 import { EVENT_CATEGORIES, EVENTS } from '../data/events';
-import { EventGrid } from '../components/events/EventGrid';
-import { GuillocheRing } from '../components/ui/CasinoMotifs';
+import { LUXURY_EASE } from '../lib/motion';
+import { EventCarousel } from '../components/events/EventCarousel';
+import { useEventsTransition } from '../components/transitions/eventsTransition';
 import { SectionHeading } from '../components/ui/SectionHeading';
 import './Events.css';
 
 export function Events() {
   const [activeCategory, setActiveCategory] = useState('All');
   const [query, setQuery] = useState('');
+  const { isCovering } = useEventsTransition();
+  const pillGroupId = useId();
 
   const filteredEvents = useMemo(() => {
     const normalized = query.trim().toLowerCase();
@@ -26,26 +30,23 @@ export function Events() {
   return (
     <div className="events-page">
       <header className="events-page__header">
-        <div className="grain-overlay" aria-hidden="true" />
-        <span className="events-page__harlequin events-page__harlequin--tr" aria-hidden="true" />
-        <span className="events-page__harlequin events-page__harlequin--bl" aria-hidden="true" />
-        <GuillocheRing size={360} tone="gold" className="events-page__ring" />
-        <div className="container surface-content">
+        <div className="grain-overlay events-page__grain" aria-hidden="true" />
+        <div className="container surface-content events-page__header-inner">
           <SectionHeading
             eyebrow="Events Directory"
             title="All Flagship Events"
-            description="Browse every FiSOC competition table by category or keyword. Select any card to view rules, rounds, SPOC contact, and registration status."
+            description="Browse every FiSOC competition table by category or keyword. Drag, swipe, or use the arrows to explore each invitation."
             suit="diamond"
           />
         </div>
       </header>
 
-      <section className="surface-dark section-pad" aria-label="Event listings">
-        <div className="grain-overlay" aria-hidden="true" />
+      <section className="events-page__listings" aria-label="Event listings">
+        <div className="grain-overlay events-page__grain" aria-hidden="true" />
         <div className="container surface-content">
-          <div className="events-page__controls">
+          <div className="events-page__toolbar">
             <div className="events-page__search">
-              <Search size={16} className="events-page__search-icon" aria-hidden="true" />
+              <Search size={15} className="events-page__search-icon" aria-hidden="true" />
               <label htmlFor="event-search" className="sr-only">
                 Search events
               </label>
@@ -53,23 +54,49 @@ export function Events() {
                 id="event-search"
                 type="search"
                 className="events-page__search-input"
-                placeholder="Search by event name or category..."
+                placeholder="Search by event name or category"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
               />
             </div>
 
             <p className="events-page__count tabular-nums">
-              Showing {filteredEvents.length} of {EVENTS.length} Tables
+              {filteredEvents.length} of {EVENTS.length} tables
             </p>
           </div>
 
-          <EventGrid
-            events={filteredEvents}
-            categories={EVENT_CATEGORIES}
-            activeCategory={activeCategory}
-            onCategoryChange={setActiveCategory}
-          />
+          <div className="event-filters" role="tablist" aria-label="Filter events by category">
+            {EVENT_CATEGORIES.map((category) => {
+              const isActive = activeCategory === category;
+              return (
+                <button
+                  key={category}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  className={`event-filter-btn ${isActive ? 'event-filter-btn--active' : ''}`}
+                  onClick={() => setActiveCategory(category)}
+                >
+                  {isActive && (
+                    <motion.span
+                      layoutId={`filter-pill-${pillGroupId}`}
+                      className="event-filter-btn__pill"
+                      transition={{ duration: 0.3, ease: LUXURY_EASE }}
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span className="event-filter-btn__label">{category}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          {!isCovering && (
+            <EventCarousel
+              key={`${activeCategory}-${query}`}
+              events={filteredEvents}
+            />
+          )}
         </div>
       </section>
     </div>

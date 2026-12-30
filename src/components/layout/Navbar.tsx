@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
+import type { MouseEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { Menu, X } from 'lucide-react';
 import { CLUB_INFO } from '../../data/events';
 import { drawerPanel, modalBackdrop } from '../../lib/motion';
+import { useEventsTransition } from '../transitions/eventsTransition';
 import { Button } from '../ui/Button';
 import { SuitGlyph } from '../ui/SuitGlyph';
 import './Navbar.css';
@@ -12,11 +14,12 @@ interface NavItem {
   label: string;
   sectionId?: string;
   to?: string;
+  useSlotTransition?: boolean;
 }
 
 const NAV_ITEMS: NavItem[] = [
   { label: 'Home', sectionId: 'home' },
-  { label: 'Events', sectionId: 'events' },
+  { label: 'Events', to: '/events', useSlotTransition: true },
   { label: 'About', sectionId: 'about' },
   { label: 'Gallery', sectionId: 'gallery' },
   { label: 'Contact', sectionId: 'contact' },
@@ -27,6 +30,7 @@ export function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
+  const { triggerEventsTransition } = useEventsTransition();
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 24);
@@ -61,6 +65,16 @@ export function Navbar() {
       return;
     }
     navigate(`/#${sectionId}`);
+  };
+
+  const handleEventsClick = (e: MouseEvent<HTMLAnchorElement>) => {
+    // Allow browser native behavior for new-tab / modifier clicks.
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+      return;
+    }
+    e.preventDefault();
+    setMenuOpen(false);
+    triggerEventsTransition();
   };
 
   return (
@@ -112,6 +126,7 @@ export function Navbar() {
                   className={`navbar__link ${
                     location.pathname === item.to ? 'navbar__link--active' : ''
                   }`}
+                  onClick={item.useSlotTransition ? handleEventsClick : undefined}
                 >
                   {item.label}
                 </Link>
@@ -125,6 +140,7 @@ export function Navbar() {
               variant="primary"
               size="sm"
               className="navbar__desktop-cta"
+              onClick={handleEventsClick}
             >
               Explore Events
             </Button>
@@ -178,20 +194,32 @@ export function Navbar() {
               </div>
 
               <nav className="navbar__drawer-links" aria-label="Mobile links">
-                {NAV_ITEMS.map((item) => (
-                  <a
-                    key={item.label}
-                    href={`/#${item.sectionId ?? 'home'}`}
-                    className="navbar__drawer-link"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      handleSectionNav(item.sectionId ?? 'home');
-                    }}
-                  >
-                    <span>{item.label}</span>
-                    <SuitGlyph suit="diamond" size={12} />
-                  </a>
-                ))}
+                {NAV_ITEMS.map((item) =>
+                  item.sectionId ? (
+                    <a
+                      key={item.label}
+                      href={`/#${item.sectionId}`}
+                      className="navbar__drawer-link"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        handleSectionNav(item.sectionId!);
+                      }}
+                    >
+                      <span>{item.label}</span>
+                      <SuitGlyph suit="diamond" size={12} />
+                    </a>
+                  ) : (
+                    <Link
+                      key={item.label}
+                      to={item.to ?? '/'}
+                      className="navbar__drawer-link"
+                      onClick={item.useSlotTransition ? handleEventsClick : () => setMenuOpen(false)}
+                    >
+                      <span>{item.label}</span>
+                      <SuitGlyph suit="diamond" size={12} />
+                    </Link>
+                  ),
+                )}
               </nav>
 
               <div className="navbar__drawer-footer">
@@ -199,7 +227,7 @@ export function Navbar() {
                   to="/events"
                   variant="primary"
                   fullWidth
-                  onClick={() => setMenuOpen(false)}
+                  onClick={handleEventsClick}
                 >
                   Explore Events
                 </Button>

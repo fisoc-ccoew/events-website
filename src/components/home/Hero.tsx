@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { PointerEvent as ReactPointerEvent } from 'react';
 import { motion } from 'motion/react';
-import { ArrowRight } from 'lucide-react';
-import arenaBackdrop from '../../assets/casino-arena-bg.jpg';
-import { LUXURY_EASE } from '../../lib/motion';
+import { ArrowDownRight, ArrowRight } from 'lucide-react';
+import { CLUB_INFO } from '../../data/events';
+import { heroStagger, LUXURY_EASE } from '../../lib/motion';
+import { useEventsTransition } from '../transitions/eventsTransition';
 import { Button } from '../ui/Button';
 import { GuillocheRing, PokerChipEmblem, VintageDie } from '../ui/CasinoMotifs';
 import { SuitGlyph } from '../ui/SuitGlyph';
@@ -43,6 +44,7 @@ export function Hero() {
   const rafRef = useRef<number | null>(null);
   const targetTiltRef = useRef({ x: 0, y: 0 });
   const reduceMotionRef = useRef(false);
+  const { triggerEventsTransition } = useEventsTransition();
 
   // Respect user's reduced-motion preference dynamically.
   useEffect(() => {
@@ -152,7 +154,13 @@ export function Hero() {
             transformOrigin: '62% 72%',
           }}
         >
-          <img src={arenaBackdrop} alt="" className="hero__bg-image" />
+          <div
+            className="hero__bg-image"
+            style={{
+              background:
+                'radial-gradient(ellipse at 72% 28%, rgba(198, 165, 106, 0.16), transparent 38%), radial-gradient(ellipse at 62% 62%, rgba(111, 23, 27, 0.22), transparent 54%), #160e0e',
+            }}
+          />
           <div className="hero__spotlight" />
         </motion.div>
 
@@ -237,8 +245,7 @@ export function Hero() {
             <Button
               variant="primary"
               size="lg"
-              className="hero__cta"
-              onClick={scrollToEvents}
+              onClick={triggerEventsTransition}
             >
               <span>EXPLORE THE ARENA</span>
               <ArrowRight size={17} className="hero__cta-arrow" aria-hidden="true" />

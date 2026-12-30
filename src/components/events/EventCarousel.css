@@ -1,0 +1,329 @@
+/* ==========================================================================
+   FiSOC Seamless Infinite Horizontal Playing Card Carousel — 3D Coverflow
+   --------------------------------------------------------------------------
+   Pure GPU-driven continuous circular ring. Zero gaps, zero abrupt resets,
+   smooth auto-glide, pause-on-hover/toggle, drag/swipe, arrows, and pips.
+   ========================================================================== */
+
+.event-carousel {
+  --cf-card-w: clamp(304px, 31vw, 396px);
+  --cf-stage-h: clamp(506px, 56vw, 592px);
+
+  position: relative;
+  outline: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.event-carousel:focus-visible .event-carousel__stage {
+  outline: 1px solid rgba(198, 165, 106, 0.36);
+  outline-offset: 8px;
+  border-radius: var(--radius-md);
+}
+
+.event-carousel__viewport {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+/* Soft edge fade dissolves outer cards into the espresso lounge table */
+.event-carousel__stage {
+  position: relative;
+  width: 100%;
+  height: var(--cf-stage-h);
+  overflow: hidden;
+  perspective: 1450px;
+  perspective-origin: 50% 48%;
+  touch-action: pan-y;
+  cursor: grab;
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    #000 10%,
+    #000 90%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    #000 10%,
+    #000 90%,
+    transparent 100%
+  );
+}
+
+.event-carousel--dragging .event-carousel__stage {
+  cursor: grabbing;
+}
+
+.event-carousel__track {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+}
+
+/* Transforms & opacity driven continuously by rAF for 60fps+ seamless looping */
+.event-carousel__slide {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--cf-card-w);
+  transform-style: preserve-3d;
+  transform: translate(-50%, -50%);
+  will-change: transform, opacity;
+}
+
+.event-carousel__slide[data-side='true'] {
+  cursor: pointer;
+}
+
+.event-carousel__slide[data-side='true'] .event-card--invitation {
+  filter: saturate(0.84) brightness(0.82);
+  transition:
+    filter 360ms var(--ease-luxury),
+    border-color 320ms var(--ease-luxury),
+    box-shadow 360ms var(--ease-luxury);
+}
+
+.event-carousel__slide[data-side='true']:hover .event-card--invitation {
+  filter: saturate(0.96) brightness(0.94);
+}
+
+.event-carousel__slide[data-side='true'] .event-card--invitation:hover {
+  transform: none;
+}
+
+.event-carousel__card-shell {
+  width: 100%;
+}
+
+/* Active center card receives calm visual emphasis & soft natural shadow */
+.event-carousel__slide[data-active='true'] .event-card--invitation {
+  box-shadow:
+    0 30px 64px rgba(0, 0, 0, 0.64),
+    0 10px 24px rgba(0, 0, 0, 0.38),
+    inset 0 0 0 4px rgba(18, 8, 9, 0.8),
+    inset 0 0 0 5px rgba(198, 165, 106, 0.24);
+}
+
+/* Prevent native anchor/image ghost drag while dragging the horizontal deck */
+.event-carousel__slide a,
+.event-carousel__slide img {
+  -webkit-user-drag: none;
+}
+
+/* ---------- Minimal Navigation Arrows ---------- */
+
+.event-carousel__arrow {
+  position: relative;
+  z-index: 60;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border: 1px solid rgba(198, 165, 106, 0.32);
+  background: rgba(18, 15, 13, 0.78);
+  color: rgba(241, 229, 208, 0.88);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition:
+    color var(--transition-fast),
+    border-color var(--transition-fast),
+    background-color var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.event-carousel__arrow:hover {
+  color: #171313;
+  background: #f1e5d0;
+  border-color: #f1e5d0;
+  transform: scale(1.05);
+}
+
+.event-carousel__arrow--prev {
+  position: absolute;
+  left: clamp(0.85rem, 2.6vw, 2.75rem);
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.event-carousel__arrow--prev:hover {
+  transform: translateY(-50%) scale(1.05);
+}
+
+.event-carousel__arrow--next {
+  position: absolute;
+  right: clamp(0.85rem, 2.6vw, 2.75rem);
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.event-carousel__arrow--next:hover {
+  transform: translateY(-50%) scale(1.05);
+}
+
+.event-carousel__arrow--mobile {
+  display: none;
+}
+
+/* ---------- Counter, Playback Toggle & Hairline Progress Rail ---------- */
+
+.event-carousel__footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  margin-top: 0.35rem;
+}
+
+.event-carousel__meta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.72rem;
+}
+
+.event-carousel__counter-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.event-carousel__counter {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.42rem;
+  font-family: var(--font-editorial);
+  letter-spacing: 0.14em;
+  line-height: 1;
+}
+
+.event-carousel__counter-current {
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: #f1e5d0;
+}
+
+.event-carousel__counter-sep {
+  font-size: 0.95rem;
+  color: rgba(198, 165, 106, 0.56);
+}
+
+.event-carousel__counter-total {
+  font-size: 0.95rem;
+  color: rgba(241, 229, 208, 0.48);
+}
+
+.event-carousel__playback {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(198, 165, 106, 0.28);
+  background: transparent;
+  color: rgba(241, 229, 208, 0.68);
+  transition: color var(--transition-fast), border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.event-carousel__playback:hover {
+  color: #f1e5d0;
+  border-color: rgba(223, 196, 143, 0.65);
+  background: rgba(241, 229, 208, 0.06);
+}
+
+.event-carousel__dots {
+  display: flex;
+  align-items: center;
+  gap: 0.52rem;
+}
+
+.event-carousel__dot {
+  width: 18px;
+  height: 2px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(241, 229, 208, 0.18);
+  transition: width 320ms var(--ease-luxury), background-color 320ms var(--ease-luxury);
+}
+
+.event-carousel__dot:hover {
+  background: rgba(198, 165, 106, 0.55);
+}
+
+.event-carousel__dot--active {
+  width: 34px;
+  background: #c6a56a;
+}
+
+/* ---------- Full-Bleed Break-Out Inside Events Page Container ---------- */
+
+.events-page .event-carousel__viewport {
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+}
+
+/* ---------- Responsive Tuning ---------- */
+
+@media (max-width: 1024px) {
+  .event-carousel {
+    --cf-card-w: clamp(296px, 42vw, 372px);
+    --cf-stage-h: clamp(496px, 64vw, 558px);
+  }
+}
+
+@media (max-width: 720px) {
+  .event-carousel {
+    --cf-card-w: min(80vw, 336px);
+    --cf-stage-h: 508px;
+  }
+
+  .event-carousel__stage {
+    mask-image: linear-gradient(
+      90deg,
+      transparent 0%,
+      #000 5%,
+      #000 95%,
+      transparent 100%
+    );
+    -webkit-mask-image: linear-gradient(
+      90deg,
+      transparent 0%,
+      #000 5%,
+      #000 95%,
+      transparent 100%
+    );
+  }
+
+  .event-carousel__arrow--prev,
+  .event-carousel__arrow--next {
+    display: none;
+  }
+
+  .event-carousel__arrow--mobile {
+    display: grid;
+    width: 40px;
+    height: 40px;
+  }
+
+  .event-carousel__footer {
+    margin-top: 0.25rem;
+    gap: 1.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .event-carousel__slide[data-side='true'] .event-card--invitation,
+  .event-carousel__arrow,
+  .event-carousel__playback,
+  .event-carousel__dot {
+    transition: none;
+  }
+}

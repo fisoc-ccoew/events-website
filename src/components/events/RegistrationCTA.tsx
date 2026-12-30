@@ -67,9 +67,6 @@ export function RegistrationCTA({ event }: RegistrationCTAProps) {
           ? 'Registration URL Not Added Yet'
           : 'Registrations Opening Soon'}
       </h3>
-      <p className="reg-cta__note">
-        No live Unstop or Google Forms link has been configured for this placeholder event yet.
-      </p>
       <Button
         variant="primary"
         fullWidth
