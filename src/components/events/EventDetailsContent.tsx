@@ -28,6 +28,13 @@ interface EventDetailsContentProps {
 }
 
 export function EventDetailsContent({ event, relatedEvents }: EventDetailsContentProps) {
+  const isWorkshop =
+    event.slug === 'workshop-1-financial-statements' ||
+    event.slug === 'workshop-2-quant-finance';
+  const galleryImages = Array.isArray(event.gallery)
+    ? event.gallery.filter((slot) => slot.startsWith('/'))
+    : [];
+
   const facts = [
     { label: 'Date', value: event.date, Icon: Calendar },
     { label: 'Time', value: event.time, Icon: Clock },
@@ -111,30 +118,32 @@ export function EventDetailsContent({ event, relatedEvents }: EventDetailsConten
               </CardFrame>
             </motion.div>
 
-            <motion.div
-              variants={revealItem}
-              initial="hidden"
-              whileInView="visible"
-              viewport={VIEWPORT_ONCE}
-              transition={{ duration: 0.52, ease: LUXURY_EASE, delay: 0.05 }}
-            >
-              <CardFrame variant="parchment" padding="md" as="section" className="detail-block-frame">
-                <h2 id="schedule-heading" className="detail-block__title">
-                  <SuitGlyph suit="diamond" size={16} />
-                  <span>Rounds &amp; Schedule</span>
-                </h2>
-                <ol className="detail-timeline">
-                  {event.schedule.map((item, idx) => (
-                    <li key={item} className="detail-timeline__item">
-                      <span className="detail-timeline__num tabular-nums" aria-hidden="true">
-                        {idx + 1}
-                      </span>
-                      <p className="detail-timeline__text">{item}</p>
-                    </li>
-                  ))}
-                </ol>
-              </CardFrame>
-            </motion.div>
+            {!isWorkshop && event.schedule.length > 0 && (
+              <motion.div
+                variants={revealItem}
+                initial="hidden"
+                whileInView="visible"
+                viewport={VIEWPORT_ONCE}
+                transition={{ duration: 0.52, ease: LUXURY_EASE, delay: 0.05 }}
+              >
+                <CardFrame variant="parchment" padding="md" as="section" className="detail-block-frame">
+                  <h2 id="schedule-heading" className="detail-block__title">
+                    <SuitGlyph suit="diamond" size={16} />
+                    <span>Rounds &amp; Schedule</span>
+                  </h2>
+                  <ol className="detail-timeline">
+                    {event.schedule.map((item, idx) => (
+                      <li key={item} className="detail-timeline__item">
+                        <span className="detail-timeline__num tabular-nums" aria-hidden="true">
+                          {idx + 1}
+                        </span>
+                        <p className="detail-timeline__text">{item}</p>
+                      </li>
+                    ))}
+                  </ol>
+                </CardFrame>
+              </motion.div>
+            )}
 
             <motion.div
               variants={revealItem}
@@ -175,7 +184,7 @@ export function EventDetailsContent({ event, relatedEvents }: EventDetailsConten
               </CardFrame>
             </motion.div>
 
-            {event.slug !== 'mini-games' && (
+            {event.slug !== 'mini-games' && galleryImages.length > 0 && (
               <motion.div
                 variants={revealItem}
                 initial="hidden"
@@ -189,27 +198,20 @@ export function EventDetailsContent({ event, relatedEvents }: EventDetailsConten
                     <span>Event Gallery Slots</span>
                   </h2>
                   <div className="detail-gallery">
-                    {event.gallery.map((slot, idx) =>
-                      slot.startsWith('/') ? (
-                        <div
-                          key={slot}
-                          className="detail-gallery__slot"
-                          style={{ padding: 0, overflow: 'hidden', borderStyle: 'solid' }}
-                        >
-                          <img
-                            src={slot}
-                            alt={`${event.title} gallery photo ${idx + 1}`}
-                            loading="lazy"
-                            style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
-                          />
-                        </div>
-                      ) : (
-                        <div key={slot} className="detail-gallery__slot">
-                          <SuitGlyph suit={event.suit} size={22} />
-                          <span>{slot}</span>
-                        </div>
-                      ),
-                    )}
+                    {galleryImages.map((slot, idx) => (
+                      <div
+                        key={slot}
+                        className="detail-gallery__slot"
+                        style={{ padding: 0, overflow: 'hidden', borderStyle: 'solid' }}
+                      >
+                        <img
+                          src={slot}
+                          alt={`${event.title} gallery photo ${idx + 1}`}
+                          loading="lazy"
+                          style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                        />
+                      </div>
+                    ))}
                   </div>
                 </CardFrame>
               </motion.div>
@@ -219,19 +221,21 @@ export function EventDetailsContent({ event, relatedEvents }: EventDetailsConten
           <aside className="event-detail__sidebar" aria-label="Registration and contact">
             {event.slug !== 'mini-games' && <RegistrationCTA event={event} />}
 
-            <CardFrame variant="parchment" padding="sm">
-              <p className="sidebar-card__heading">
-                <Trophy size={13} className="sidebar-card__icon" />
-                {event.slug === 'mini-games' ? 'Prizes' : 'Prize Pool'}
-              </p>
-              <p className="sidebar-card__value">{event.prizePool}</p>
-              {event.isPlaceholder && (
-                <p className="sidebar-card__sub">
-                  Official cash/goodie pool will be updated once confirmed in{' '}
-                  <code>src/data/events.ts</code>.
+            {!isWorkshop && (
+              <CardFrame variant="parchment" padding="sm">
+                <p className="sidebar-card__heading">
+                  <Trophy size={13} className="sidebar-card__icon" />
+                  {event.slug === 'mini-games' ? 'Prizes' : 'Prize Pool'}
                 </p>
-              )}
-            </CardFrame>
+                <p className="sidebar-card__value">{event.prizePool}</p>
+                {event.isPlaceholder && (
+                  <p className="sidebar-card__sub">
+                    Official cash/goodie pool will be updated once confirmed in{' '}
+                    <code>src/data/events.ts</code>.
+                  </p>
+                )}
+              </CardFrame>
+            )}
 
             <CardFrame variant="parchment" padding="sm">
               <p className="sidebar-card__heading">
